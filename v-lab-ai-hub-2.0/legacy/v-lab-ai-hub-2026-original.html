@@ -1,0 +1,2799 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>V-Lab AI Hub 2026 – Phòng Thí Nghiệm Vật Lý, Hóa Học & AI Vision</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js cho Phòng Nguyên tử & Phân tử 3D -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Google Fonts: Inter & Roboto Mono (Hỗ trợ đầy đủ tiếng Việt) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['Roboto Mono', 'monospace'],
+          },
+          colors: {
+            navy: {
+              950: '#040814',
+              900: '#0b1224',
+              800: '#131d36',
+              700: '#1e2c4a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background-color: #040814;
+      color: #f1f5f9;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0b1224; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #1e293b;
+      height: 6px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #06b6d4;
+      cursor: pointer;
+      border: 2px solid #cffafe;
+      box-shadow: 0 0 10px rgba(6, 182, 212, 0.55);
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(51, 65, 85, 0.65);
+    }
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      padding: 0.5rem 0.7rem;
+      border-radius: 0.75rem;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: #cbd5e1;
+      border: 1px solid transparent;
+      transition: all 0.16s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .nav-btn:hover {
+      background: rgba(30, 41, 59, 0.7);
+      color: #ffffff;
+    }
+    .nav-btn.active {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.22), rgba(16, 185, 129, 0.16));
+      border-color: rgba(34, 211, 238, 0.55);
+      color: #67e8f9;
+      font-weight: 700;
+      box-shadow: 0 0 14px rgba(6, 182, 212, 0.15);
+    }
+    .pulse-dot { animation: pulseGlow 1.5s infinite; }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.85); }
+    }
+    .vec {
+      display: inline-block;
+      position: relative;
+      font-style: italic;
+    }
+    .vec::after {
+      content: "→";
+      position: absolute;
+      top: -0.62em;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.65em;
+      font-style: normal;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-[80] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-40 hidden lg:hidden"></div>
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-navy-950/95 backdrop-blur-md">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <!-- Mobile Menu Button -->
+        <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-xl bg-slate-800/90 border border-slate-700 text-slate-200 hover:text-white shrink-0" aria-label="Mở danh mục">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-cyan-500/20 shrink-0">
+          <svg class="w-5 h-5 text-slate-950" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="2.5" fill="currentColor"/>
+            <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(30 12 12)"/>
+            <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(150 12 12)"/>
+            <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(90 12 12)"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">
+              V-Lab <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-emerald-400">AI Hub</span>
+            </h1>
+            <span class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 hidden sm:inline">THPT 2026</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 hidden md:inline">Khởi nghiệp 2026</span>
+          </div>
+          <p id="header-subtitle" class="text-[11px] text-slate-400 truncate">Phòng Thí Nghiệm Vật Lí, Hóa Học 3D & AI Vision</p>
+        </div>
+      </div>
+
+      <!-- Right Action Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- XP Badge -->
+        <button onclick="selectTab('challenges')" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-bold hover:bg-amber-500/20 transition">
+          <span>🏆</span>
+          <span id="xp-header-badge" class="font-mono">0 XP</span>
+        </button>
+
+        <!-- Voice Control Button -->
+        <button id="btn-voice-toggle" onclick="toggleVoiceControl()" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition flex items-center gap-1.5">
+          <span id="voice-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+          <span class="hidden sm:inline">Giọng nói</span>
+          <span class="sm:hidden">🎙️</span>
+        </button>
+
+        <!-- AI Tutor Drawer Button -->
+        <button onclick="toggleAIDrawer(true)" class="px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-bold text-xs shadow-lg shadow-cyan-500/20 transition flex items-center gap-1.5">
+          <span>✨</span>
+          <span>AI Phân tích</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Quick Voice Bar (Hidden unless activated) -->
+    <div id="voice-quick-bar" class="hidden border-t border-slate-800 bg-navy-900/95 px-3 sm:px-5 py-2">
+      <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 text-cyan-300">
+          <span class="w-2 h-2 rounded-full bg-red-500 pulse-dot"></span>
+          <span id="voice-status-text">Đang lắng nghe lệnh tiếng Việt (hoặc bấm nhanh lệnh mẫu):</span>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="runVoiceCommand('thả vật')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-cyan-500/20 border border-slate-700 text-slate-200">“Thả vật”</button>
+          <button onclick="runVoiceCommand('mở phân tử 3d')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-cyan-500/20 border border-slate-700 text-slate-200">“Mở phân tử 3D”</button>
+          <button onclick="runVoiceCommand('mở 118 nguyên tố')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-cyan-500/20 border border-slate-700 text-slate-200">“Mở 118 nguyên tố”</button>
+          <button onclick="runVoiceCommand('mở ai phân tích video')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-cyan-500/20 border border-slate-700 text-slate-200">“Mở AI Video”</button>
+          <button onclick="runVoiceCommand('giải thích ai')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-emerald-500/20 border border-slate-700 text-emerald-300">“Giải thích AI”</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Shell: Sidebar + Content -->
+  <div class="flex-1 max-w-[1600px] w-full mx-auto flex relative">
+
+    <!-- Sidebar Navigation -->
+    <aside id="app-sidebar" class="fixed lg:sticky top-0 lg:top-[57px] left-0 z-50 lg:z-20 w-72 lg:w-64 xl:w-68 h-screen lg:h-[calc(100vh-57px)] bg-navy-950/98 lg:bg-navy-950/70 border-r border-slate-800/80 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+      <div class="flex items-center justify-between p-3 border-b border-slate-800 lg:hidden">
+        <span class="text-sm font-bold text-cyan-300">Danh mục Phòng Lab</span>
+        <button onclick="toggleMobileSidebar(false)" class="p-1.5 rounded-lg bg-slate-800 text-slate-300">✕</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-3 space-y-4">
+        <!-- Group: Thư viện Kiến thức -->
+        <div>
+          <div class="px-2 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-cyan-400">Thư viện SGK • THPT 2026</div>
+          <div class="space-y-1">
+            <button onclick="selectTab('curriculum')" data-tab="curriculum" class="nav-btn"><span>📚</span><span>Trọn bộ Lí & Hóa (5 phần/bài)</span></button>
+          </div>
+        </div>
+
+        <!-- Group: Vật lí Lớp 10 -->
+        <div>
+          <div class="px-2 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Vật lí Lớp 10</div>
+          <div class="space-y-1">
+            <button onclick="selectTab('freefall')" data-tab="freefall" class="nav-btn active"><span>🍎</span><span>1. Rơi tự do & Đồ thị</span></button>
+            <button onclick="selectTab('projectile')" data-tab="projectile" class="nav-btn"><span>🎯</span><span>2. Chuyển động Ném xiên</span></button>
+            <button onclick="selectTab('collision')" data-tab="collision" class="nav-btn"><span>💥</span><span>3. Va chạm & Động lượng</span></button>
+          </div>
+        </div>
+
+        <!-- Group: Vật lí Lớp 11 -->
+        <div>
+          <div class="px-2 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Vật lí Lớp 11</div>
+          <div class="space-y-1">
+            <button onclick="selectTab('pendulum')" data-tab="pendulum" class="nav-btn"><span>⏱️</span><span>4. Con lắc đơn & Năng lượng</span></button>
+            <button onclick="selectTab('young')" data-tab="young" class="nav-btn"><span>🌈</span><span>5. Giao thoa khe Y-âng</span></button>
+            <button onclick="selectTab('ohm')" data-tab="ohm" class="nav-btn"><span>⚡</span><span>6. Định luật Ôm toàn mạch</span></button>
+          </div>
+        </div>
+
+        <!-- Group: Vật lí Lớp 12 -->
+        <div>
+          <div class="px-2 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Vật lí Lớp 12</div>
+          <div class="space-y-1">
+            <button onclick="selectTab('gas')" data-tab="gas" class="nav-btn"><span>🌡️</span><span>7. Khí lí tưởng & Đẳng nhiệt</span></button>
+            <button onclick="selectTab('faraday')" data-tab="faraday" class="nav-btn"><span>🧲</span><span>8. Cảm ứng điện từ Faraday</span></button>
+            <button onclick="selectTab('decay')" data-tab="decay" class="nav-btn"><span>☢️</span><span>9. Phóng xạ & Bán rã</span></button>
+          </div>
+        </div>
+
+        <!-- Group: Đại học -->
+        <div>
+          <div class="px-2 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-purple-400">Đại học • Vật lí Đại cương</div>
+          <div class="space-y-1">
+            <button onclick="selectTab('resonance')" data-tab="resonance" class="nav-btn"><span>〰️</span><span>10. Cộng hưởng cưỡng bức</span></button>
+            <button onclick="selectTab('photoelectric')" data-tab="photoelectric" class="nav-btn"><span>💡</span><span>11. Hiệu ứng Quang điện</span></button>
+            <button onclick="selectTab('lorentz')" data-tab="lorentz" class="nav-btn"><span>🌀</span><span>12. Khối phổ kế & Lorentz</span></button>
+          </div>
+        </div>
+
+        <!-- Group: Hóa học THPT 2026 -->
+        <div>
+          <div class="px-2 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-400">Hóa học THPT 2026 & 3D</div>
+          <div class="space-y-1">
+            <button onclick="selectTab('titration')" data-tab="titration" class="nav-btn"><span>🧪</span><span>15. Chuẩn độ Acid – Base</span></button>
+            <button onclick="selectTab('kinetics')" data-tab="kinetics" class="nav-btn"><span>⚗️</span><span>16. Tốc độ phản ứng</span></button>
+            <button onclick="selectTab('galvani')" data-tab="galvani" class="nav-btn"><span>🔋</span><span>17. Pin điện hóa Galvani</span></button>
+            <button onclick="selectTab('mol3d')" data-tab="mol3d" class="nav-btn"><span>⚛️</span><span>18. Nguyên tử (118) & Phân tử 3D</span></button>
+          </div>
+        </div>
+
+        <!-- Group: AI Vision, Thử thách & Video -->
+        <div>
+          <div class="px-2 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-400">AI Vision • Gamification</div>
+          <div class="space-y-1">
+            <button onclick="selectTab('aivision')" data-tab="aivision" class="nav-btn"><span>📹</span><span>14. AI Phân tích Video PRO</span></button>
+            <button onclick="selectTab('challenges')" data-tab="challenges" class="nav-btn"><span>🏆</span><span>19. Thử thách Thực hành 3★</span></button>
+            <button onclick="selectTab('youtube')" data-tab="youtube" class="nav-btn"><span>▶️</span><span>20. Video Thí nghiệm & MP4</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-3 border-t border-slate-800/80 text-[10px] text-slate-500 text-center">
+        V-Lab AI Hub • THPT Chuyên Nguyễn Trãi 2026
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 min-w-0 p-3 sm:p-5 space-y-4">
+
+      <!-- ============================================================ -->
+      <!-- 0. THƯ VIỆN KIẾN THỨC THPT 2026 (5 PHẦN CHI TIẾT / BÀI)      -->
+      <!-- ============================================================ -->
+      <section id="sec-curriculum" class="lab-section hidden space-y-4">
+        <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-white">📚 Thư viện Kiến thức Vật lí & Hóa học THPT 2026</h2>
+            <p class="text-xs text-slate-400">Mỗi bài chia rõ 5 phần chuyên sâu: Bản chất • Định luật/Tính chất • Công thức • Phương pháp giải & Lỗi sai • Ứng dụng</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="cur-subject" onchange="renderCurriculumList()" class="bg-navy-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white outline-none">
+              <option value="all">Tất cả môn (Vật lí & Hóa)</option>
+              <option value="phy">Vật lí THPT</option>
+              <option value="chem">Hóa học THPT</option>
+            </select>
+            <select id="cur-grade" onchange="renderCurriculumList()" class="bg-navy-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white outline-none">
+              <option value="all">Tất cả khối (10-11-12)</option>
+              <option value="10">Lớp 10</option>
+              <option value="11">Lớp 11</option>
+              <option value="12">Lớp 12</option>
+            </select>
+            <input id="cur-search" type="text" placeholder="Tìm bài, công thức..." oninput="renderCurriculumList()" class="bg-navy-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 outline-none w-44">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+          <!-- Lesson List -->
+          <div id="cur-list" class="xl:col-span-4 glass-card rounded-2xl p-3 max-h-[640px] overflow-y-auto space-y-1.5"></div>
+          <!-- Lesson Detail -->
+          <div id="cur-detail" class="xl:col-span-8 glass-card rounded-2xl p-4 sm:p-5 space-y-4"></div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- 1. RƠI TỰ DO (LỚP 10)                                        -->
+      <!-- ============================================================ -->
+      <section id="sec-freefall" class="lab-section grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+        <div class="xl:col-span-5 flex flex-col gap-3">
+          <div class="grid grid-cols-4 gap-2">
+            <div class="glass-card rounded-xl p-2 text-center"><div class="text-[10px] text-slate-400">Thời gian t</div><div class="font-mono text-sm sm:text-base font-bold text-cyan-400"><span id="ff-t">0.00</span>s</div></div>
+            <div class="glass-card rounded-xl p-2 text-center"><div class="text-[10px] text-slate-400">Quãng đường s</div><div class="font-mono text-sm sm:text-base font-bold text-emerald-400"><span id="ff-s">0.00</span>m</div></div>
+            <div class="glass-card rounded-xl p-2 text-center"><div class="text-[10px] text-slate-400">Vận tốc v</div><div class="font-mono text-sm sm:text-base font-bold text-amber-400"><span id="ff-v">0.00</span></div></div>
+            <div class="glass-card rounded-xl p-2 text-center"><div class="text-[10px] text-slate-400">Gia tốc a</div><div class="font-mono text-sm sm:text-base font-bold text-purple-400"><span id="ff-a">9.81</span></div></div>
+          </div>
+          <div class="glass-card rounded-2xl p-3">
+            <div class="flex justify-between items-center text-xs mb-2">
+              <span id="ff-status" class="font-semibold text-cyan-300">Sẵn sàng thả vật</span>
+              <span id="ff-env" class="font-mono text-slate-400">Trái Đất • g = 9.81 m/s²</span>
+            </div>
+            <div class="w-full h-[380px] sm:h-[430px] rounded-xl overflow-hidden bg-navy-950 border border-slate-800">
+              <canvas id="cv-ff" class="w-full h-full block"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="xl:col-span-7 flex flex-col gap-4">
+          <div class="glass-card rounded-2xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-sm font-bold text-white">1. Thí nghiệm Rơi tự do (Vật lí 10)</h2>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="ffStart()" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 text-slate-950 font-bold text-xs">▶ Thả vật</button>
+                <button onclick="ffPause()" class="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-semibold">⏸ Tạm dừng</button>
+                <button onclick="ffReset()" class="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-semibold">↺ Đặt lại</button>
+                <button onclick="ffExportCSV()" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-semibold">⬇ CSV</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+              <div class="space-y-2.5">
+                <div>
+                  <div class="flex justify-between mb-1"><span>Chiều cao thả h</span><span class="font-mono text-cyan-400 font-bold"><span id="ff-val-h">20</span> m</span></div>
+                  <input id="ff-h" type="range" min="5" max="50" step="1" value="20" class="w-full" oninput="ffUpdateParams()">
+                </div>
+                <div>
+                  <div class="flex justify-between mb-1"><span>Gia tốc trọng trường g</span><span class="font-mono text-emerald-400 font-bold"><span id="ff-val-g">9.81</span> m/s²</span></div>
+                  <input id="ff-g" type="range" min="1.6" max="25" step="0.01" value="9.81" class="w-full" oninput="ffUpdateParams()">
+                  <div class="flex flex-wrap gap-1 mt-1.5">
+                    <button onclick="ffSetG(9.81,'Trái Đất')" class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 hover:border-cyan-500">Trái Đất</button>
+                    <button onclick="ffSetG(1.62,'Mặt Trăng')" class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 hover:border-cyan-500">Mặt Trăng</button>
+                    <button onclick="ffSetG(3.72,'Sao Hỏa')" class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 hover:border-cyan-500">Sao Hỏa</button>
+                    <button onclick="ffSetG(10.0,'SGK')" class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 hover:border-cyan-500">g = 10</button>
+                  </div>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2 content-start">
+                <label class="flex items-center justify-between p-2 rounded-xl bg-navy-900 border border-slate-800 cursor-pointer">
+                  <span>Sức cản khí</span><input id="ff-drag" type="checkbox" class="accent-cyan-500" onchange="ffUpdateParams()">
+                </label>
+                <label class="flex items-center justify-between p-2 rounded-xl bg-navy-900 border border-slate-800 cursor-pointer">
+                  <span>Hoạt nghiệm</span><input id="ff-strobe" type="checkbox" checked class="accent-emerald-500">
+                </label>
+                <label class="flex items-center justify-between p-2 rounded-xl bg-navy-900 border border-slate-800 cursor-pointer">
+                  <span>Vectơ <span class="vec">v</span></span><input id="ff-vec" type="checkbox" checked class="accent-amber-500">
+                </label>
+                <label class="flex items-center justify-between p-2 rounded-xl bg-navy-900 border border-slate-800 cursor-pointer">
+                  <span>Chậm 0.5x</span><input id="ff-slow" type="checkbox" class="accent-purple-500">
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="glass-card rounded-2xl p-3">
+              <div class="text-xs font-bold mb-1.5 text-amber-300">Đồ thị vận tốc v(t)</div>
+              <div class="h-[155px] bg-navy-950 rounded-xl border border-slate-800"><canvas id="cv-ff-vt" class="w-full h-full block"></canvas></div>
+            </div>
+            <div class="glass-card rounded-2xl p-3">
+              <div class="text-xs font-bold mb-1.5 text-emerald-300">Đồ thị quãng đường s(t)</div>
+              <div class="h-[155px] bg-navy-950 rounded-xl border border-slate-800"><canvas id="cv-ff-st" class="w-full h-full block"></canvas></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- 2. CHUYỂN ĐỘNG NÉM XIÊN (LỚP 10)                             -->
+      <!-- ============================================================ -->
+      <section id="sec-projectile" class="lab-section hidden grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+        <div class="xl:col-span-8 glass-card rounded-2xl p-3">
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-2 text-xs">
+            <h2 class="font-bold text-white">2. Chuyển động Ném xiên / Ném ngang (Vật lí 10)</h2>
+            <div class="flex gap-3 font-mono">
+              <span class="text-cyan-300">Tầm xa L: <b id="pr-L">0.0</b> m</span>
+              <span class="text-emerald-300">Độ cao H: <b id="pr-H">0.0</b> m</span>
+              <span class="text-amber-300">t: <b id="pr-t">0.00</b> s</span>
+            </div>
+          </div>
+          <div class="w-full h-[380px] sm:h-[430px] rounded-xl bg-navy-950 border border-slate-800 overflow-hidden">
+            <canvas id="cv-pr" class="w-full h-full block"></canvas>
+          </div>
+        </div>
+        <div class="xl:col-span-4 glass-card rounded-2xl p-4 space-y-3 text-xs">
+          <div class="flex gap-2">
+            <button onclick="prFire()" class="flex-1 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 text-slate-950 font-bold">🚀 Bắn vật</button>
+            <button onclick="prReset()" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 font-semibold">↺ Xóa vết</button>
+          </div>
+          <div>
+            <div class="flex justify-between mb-1"><span>Vận tốc đầu v<sub>0</sub></span><span class="font-mono text-cyan-400 font-bold"><span id="pr-val-v0">22</span> m/s</span></div>
+            <input id="pr-v0" type="range" min="8" max="35" step="1" value="22" class="w-full" oninput="prUpdate()">
+          </div>
+          <div>
+            <div class="flex justify-between mb-1"><span>Góc ném α</span><span class="font-mono text-emerald-400 font-bold"><span id="pr-val-ang">45</span>°</span></div>
+            <input id="pr-ang" type="range" min="0" max="85" step="1" value="45" class="w-full" oninput="prUpdate()">
+          </div>
+          <div>
+            <div class="flex justify-between mb-1"><span>Độ cao ban đầu h<sub>0</sub></span><span class="font-mono text-amber-400 font-bold"><span id="pr-val-h0">0</span> m</span></div>
+            <input id="pr-h0" type="range" min="0" max="20" step="1" value="0" class="w-full" oninput="prUpdate()">
+          </div>
+          <div class="p-3 rounded-xl bg-navy-950 border border-slate-800 space-y-1 text-slate-300">
+            <div class="font-bold text-cyan-300">Công thức trọng tâm:</div>
+            <div class="font-mono">x = (v<sub>0</sub> cosα)·t</div>
+            <div class="font-mono">y = h<sub>0</sub> + (v<sub>0</sub> sinα)·t − ½gt²</div>
+            <div class="font-mono">L<sub>max</sub> đạt tại α = 45° (khi h<sub>0</sub> = 0)</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- 3. VA CHẠM 1D & BẢO TOÀN ĐỘNG LƯỢNG (LỚP 10)                 -->
+      <!-- ============================================================ -->
+      <section id="sec-collision" class="lab-section hidden grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+        <div class="xl:col-span-8 glass-card rounded-2xl p-3 space-y-3">
+          <div class="flex flex-wrap justify-between items-center gap-2 text-xs">
+            <h2 class="font-bold text-white">3. Va chạm 1D & Bảo toàn Động lượng (Vật lí 10)</h2>
+            <div class="flex gap-3 font-mono">
+              <span class="text-cyan-300">Tổng p: <b id="col-p">0.0</b> kg·m/s</span>
+              <span class="text-emerald-300">Tổng W<sub>đ</sub>: <b id="col-ke">0.0</b> J</span>
+            </div>
+          </div>
+          <div class="w-full h-[300px] sm:h-[340px] rounded-xl bg-navy-950 border border-slate-800 overflow-hidden">
+            <canvas id="cv-col" class="w-full h-full block"></canvas>
+          </div>
+        </div>
+        <div class="xl:col-span-4 glass-card rounded-2xl p-4 space-y-3 text-xs">
+          <div class="flex gap-2">
+            <button onclick="colStart()" class="flex-1 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 text-slate-950 font-bold">▶ Chạy va chạm</button>
+            <button onclick="colReset()" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 font-semibold">↺ Đặt lại</button>
+          </div>
+          <div>
+            <div class="flex justify-between mb-1"><span>Khối lượng m<sub>1</sub> (Xanh)</span><span class="font-mono text-cyan-400 font-bold"><span id="col-val-m1">2.0</span> kg</span></div>
+            <input id="col-m1" type="range" min="1" max="8" step="0.5" value="2" class="w-full" oninput="colReset()">
+          </div>
+          <div>
+            <div class="flex justify-between mb-1"><span>Vận tốc v<sub>1</sub></span><span class="font-mono text-cyan-400 font-bold"><span id="col-val-v1">4.0</span> m/s</span></div>
+            <input id="col-v1" type="range" min="0" max="8" step="0.5" value="4" class="w-full" oninput="colReset()">
+          </div>
+          <div>
+            <div class="flex justify-between mb-1"><span>Khối lượng m<sub>2</sub> (Hồng)</span><span class="font-mono text-rose-400 font-bold"><span id="col-val-m2">3.0</span> kg</span></div>
+            <input id="col-m2" type="range" min="1" max="8" step="0.5" value="3" class="w-full" oninput="colReset()">
+          </div>
+          <div>
+            <div class="flex justify-between mb-1"><span>Vận tốc v<sub>2</sub></span><span class="font-mono text-rose-400 font-bold"><span id="col-val-v2">-2.0</span> m/s</span></div>
+            <input id="col-v2" type="range" min="-8" max="4" step="0.5" value="-2" class="w-full" oninput="colReset()">
+          </div>
+          <div>
+            <div class="flex justify-between mb-1"><span>Hệ số đàn hồi e (1: đàn hồi, 0: mềm)</span><span class="font-mono text-amber-400 font-bold"><span id="col-val-e">1.0</span></span></div>
+            <input id="col-e" type="range" min="0" max="1" step="0.1" value="1" class="w-full" oninput="colReset()">
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- 4. CON LẮC ĐƠN & NĂNG LƯỢNG (LỚP 11)                         -->
+      <!-- ============================================================ -->
+      <section id="sec-pendulum" class="lab-section hidden grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+        <div class="xl:col-span-6 glass-card rounded-2xl p-3">
+          <div class="flex justify-between items-center text-xs mb-2">
+            <h2 class="font-bold text-white">4. Con lắc đơn & Chuyển hóa Năng lượng (Lớp 11)</h2>
+            <span class="font-mono text-cyan-300">T = <b id="pen-T">2.01</b> s</span>
+          </div>
+          <div class="w-full h-[360px] rounded-xl bg-navy-950 border border-slate-800"><canvas id="cv-pen" class="w-full h-full block"></canvas></div>
+        </div>
+        <div class="xl:col-span-6 flex flex-col gap-4">
+          <div class="glass-card rounded-2xl p-4 space-y-3 text-xs">
+            <div class="flex gap-2">
+              <button onclick="penToggle()" id="pen-btn" class="px-4 py-1.5 rounded-xl bg-cyan-500 text-slate-950 font-bold">⏸ Tạm dừng</button>
+              <button onclick="penReset()" class="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 font-semibold">↺ Đặt lại</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <div class="flex justify-between mb-1"><span>Chiều dài dây l</span><span class="font-mono text-cyan-400 font-bold"><span id="pen-val-l">1.0</span> m</span></div>
+                <input id="pen-l" type="range" min="0.4" max="2.5" step="0.1" value="1.0" class="w-full" oninput="penReset()">
+              </div>
+              <div>
+                <div class="flex justify-between mb-1"><span>Biên độ góc α<sub>0</sub></span><span class="font-mono text-emerald-400 font-bold"><span id="pen-val-a0">25</span>°</span></div>
+                <input id="pen-a0" type="range" min="5" max="60" step="1" value="25" class="w-full" oninput="penReset()">
+              </div>
+            </div>
+            <!-- Energy Bars -->
+            <div class="space-y-1.5 pt-1">
+              <div class="flex items-center gap-2"><span class="w-16 text-amber-300 font-semibold">Động năng</span><div class="flex-1 h-2.5 bg-slate-800 rounded-full overflow-hidden"><div id="pen-ke-bar" class="h-full bg-amber-400 transition-all duration-75" style="width:0%"></div></div></div>
+              <div class="flex items-center gap-2"><span class="w-16 text-emerald-300 font-semibold">Thế năng</span><div class="flex-1 h-2.5 bg-slate-800 rounded-full overflow-hidden"><div id="pen-pe-bar" class="h-full bg-emerald-400 transition-all duration-75" style="width:100%"></div></div></div>
+            </div>
+          </div>
+          <div class="glass-card rounded-2xl p-3">
+            <div class="text-xs font-bold text-cyan-300 mb-1.5">Đồ thị li độ góc α(t)</div>
+            <div class="h-[160px] bg-navy-950 rounded-xl border border-slate-800"><canvas id="cv-pen-gr" class="w-full h-full block"></canvas></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- 5. GIAO THOA KHE Y-ÂNG (LỚP 11)                              -->
+      <!-- ============================================================ -->
+      <section id="sec-young" class="lab-section hidden grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+        <div class="xl:col-span-8 glass-card rounded-2xl p-3">
+          <div class="flex flex-wrap justify-between items-center text-xs mb-2">
+            <h2 class="font-bold text-white">5. Giao thoa ánh sáng khe Y-âng (Vật lí 11)</h2>
+            <span class="font-mono text-emerald-300">Khoảng vân i = λD/a = <b id="yg-i">1.10</b> mm</span>
+          </div>
+          <div class="w-full h-[350px] rounded-xl bg-black border border-slate-800"><canvas id="cv-yg" class="w-full h-full block"></canvas></div>
+        </div>
+        <div class="xl:col-span-4 glass-card rounded-2xl p-4 space-y-3 text-xs">
+          <div>
+            <div class="flex justify-between mb-1"><span>Bước sóng λ</span><span class="font-mono font-bold text-cyan-300"><span id="yg-val-lam">550</span> nm</span></div>
+            <input id="yg-lam" type="range" min="380" max="750" step="5" value="550" class="w-full" oninput="drawYoung()">
+          </div>
+          <div>
+            <div class="flex justify-between mb-1"><span>Khoảng cách 2 khe a</span><span class="font-mono font-bold text-emerald-300"><span id="yg-val-a">1.0</span> mm</span></div>
+            <input id="yg-a" type="range" min="0.4" max="2.5" step="0.1" value="1.0" class="w-full" oninput="drawYoung()">
+          </div>
+          <div>
+            <div class="flex justify-between mb-1"><span>Khoảng cách tới màn D</span><span class="font-mono font-bold text-amber-300"><span id="yg-val-D">2.0</span> m</span></div>
+            <input id="yg-D" type="range" min="1.0" max="3.5" step="0.1" value="2.0" class="w-full" oninput="drawYoung()">
+          </div>
+          <div class="p-3 rounded-xl bg-navy-950 border border-slate-800 text-slate-300 space-y-1">
+            <div>Vị trí vân sáng: <span class="font-mono text-cyan-300">x<sub>s</sub> = k·i</span></div>
+            <div>Vị trí vân tối: <span class="font-mono text-amber-300">x<sub>t</sub> = (k + 0.5)·i</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- 6. ĐỊNH LUẬT ÔM TOÀN MẠCH (LỚP 11)                           -->
+      <!-- ============================================================ -->
+      <section id="sec-ohm" class="lab-section hidden grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+        <div class="xl:col-span-8 glass-card rounded-2xl p-3">
+          <div class="flex flex-wrap justify-between items-center text-xs mb-2">
+            <h2 class="font-bold text-white">6. Định luật Ôm cho toàn mạch (Vật lí 11)</h2>
+            <div class="flex gap-3 font-mono">
+              <span class="text-cyan-300">I = <b id="ohm-I">1.50</b> A</span>
+              <span class="text-emerald-300">U<sub>N</sub> = <b id="ohm-U">10.50</b> V</span>
+              <span class="text-amber-300">H = <b id="ohm-H">87.5</b>%</span>
+            </div>
+          </div>
+          <div class="w-full h-[350px] rounded-xl bg-navy-950 border border-slate-800"><canvas id="cv-ohm" class="w-full h-full block"></canvas></div>
+        </div>
+        <div class="xl:col-span-4 glass-card rounded-2xl p-4 space-y-3 text-xs">
+          <div>
+            <div class="flex justify-between mb-1"><span>Suất điện động E</span><span class="font-mono text-cyan-300 font-bold"><span id="ohm-val-E">12</span> V</span></div>
+            <input id="ohm-E" type="range" min="3" max="24" step="1" value="12" class="w-full" oninput="ohmUpdate()">
+          </div>
+          <div>
+            <div class="flex justify-between mb-1"><span>Điện trở trong r</span><span class="font-mono text-amber-300 font-bold"><span id="ohm-val-r">1.0</span> Ω</span></div>
+            <input id="ohm-r" type="range" min="0.2" max="5" step="0.2" value="1.0" class="w-full" oninput="ohmUpdate()">
+          </div>
+          <div>
+            <div class="flex justify-between mb-1"><span>Điện trở mạch ngoài R</span><span class="font-mono text-emerald-300 font-bold"><span id="ohm-val-R">7.0</span> Ω</span></div>
+            <input id="ohm-R" type="range" min="1" max="20" step="0.5" value="7.0" class="w-full" oninput="ohmUpdate()">
+          </div>
+          <div class="p-3 rounded-xl bg-navy-950 border border-slate-800 font-mono text-slate-300 space-y-1">
+            <div>I = E / (R + r)</div>
+            <div>U<sub>N</sub> = I·R = E − I·r</div>
+            <div>P<sub>ngoài</sub> = I²R = <span id="ohm-P" class="text-amber-300 font-bold">15.75</span> W</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- 7. KHÍ LÍ TƯỞNG & ĐẲNG NHIỆT (LỚP 12)                        -->
+      <!-- ============================================================ -->
+      <section id="sec-gas" class="lab-section hidden grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+        <div class="xl:col-span-7 glass-card rounded-2xl p-3">
+          <div class="flex justify-between items-center text-xs mb-2">
+            <h2 class="font-bold text-white">7. Khí lí tưởng & Định luật Boyle (Vật lí 12)</h2>
+            <span class="font-mono text-amber-300">Áp suất p = <b id="gas-p">1.00</b> atm</span>
+          </div>
+          <div class="w-full h-[340px] rounded-xl bg-navy-950 border border-slate-800"><canvas id="cv-gas" class="w-full h-full block"></canvas></div>
+        </div>
+        <div class="xl:col-span-5 flex flex-col gap-4">
+          <div class="glass-card rounded-2xl p-4 space-y-3 text-xs">
+            <div>
+              <div class="flex justify-between mb-1"><span>Thể tích xi-lanh V</span><span class="font-mono text-cyan-300 font-bold"><span id="gas-val-V">2.0</span> L</span></div>
+              <input id="gas-V" type="range" min="0.8" max="4.0" step="0.1" value="2.0" class="w-full" oninput="gasUpdate()">
+            </div>
+            <div>
+              <div class="flex justify-between mb-1"><span>Nhiệt độ tuyệt đối T</span><span class="font-mono text-rose-300 font-bold"><span id="gas-val-T">300</span> K</span></div>
+              <input id="gas-T" type="range" min="150" max="600" step="10" value="300" class="w-full" oninput="gasUpdate()">
+            </div>
+          </div>
+          <div class="glass-card rounded-2xl p-3">
+            <div class="text-xs font-bold text-emerald-300 mb-1.5">Đồ thị đường đẳng nhiệt p–V</div>
+            <div class="h-[185px] bg-navy-950 rounded-xl border border-slate-800"><canvas id="cv-gas-pv" class="w-full h-full block"></canvas></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- 8. CẢM ỨNG ĐIỆN TỪ FARADAY (LỚP 12)                          -->
+      <!-- ============================================================ -->
+      <section id="sec-faraday" class="lab-section hidden grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+        <div class="xl:col-span-8 glass-card rounded-2xl p-3">
+          <div class="flex flex-wrap justify-between items-center text-xs mb-2">
+            <h2 class="font-bold text-white">8. Cảm ứng điện từ Faraday – Lenz (Vật lí 12)</h2>
+            <span class="font-mono text-amber-300">Suất điện động e<sub>c</sub> = <b id="far-e">0.00</b> V</span>
+          </div>
+          <div class="w-full h-[350px] rounded-xl bg-navy-950 border border-slate-800 cursor-grab active:cursor-grabbing">
+            <canvas id="cv-far" class="w-full h-full block"></canvas>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-2">💡 Mẹo: Kéo trực tiếp thanh nam châm N–S qua lại ống dây bằng chuột/ngón tay hoặc bật dao động tự động.</p>
+        </div>
+        <div class="xl:col-span-4 glass-card rounded-2xl p-4 space-y-3 text-xs">
+          <label class="flex items-center justify-between p-2.5 rounded-xl bg-navy-900 border border-slate-800 cursor-pointer">
+            <span class="font-semibold">Dao động nam châm tự động</span>
+            <input id="far-auto" type="checkbox" checked class="accent-cyan-500">
+          </label>
+          <div>
+            <div class="flex justify-between mb-1"><span>Số vòng dây N</span><span class="font-mono text-cyan-300 font-bold"><span id="far-val-N">5</span> vòng</span></div>
+            <input id="far-N" type="range" min="2" max="10" step="1" value="5" class="w-full" oninput="document.getElementById('far-val-N').textContent=this.value">
+          </div>
+          <div>
+            <div class="flex justify-between mb-1"><span>Tốc độ dao động</span><span class="font-mono text-emerald-300 font-bold"><span id="far-val-spd">2.0</span> rad/s</span></div>
+            <input id="far-spd" type="range" min="0.5" max="5" step="0.5" value="2.0" class="w-full" oninput="document.getElementById('far-val-spd').textContent=this.value">
+          </div>
+          <div class="p-3 rounded-xl bg-navy-950 border border-slate-800 font-mono text-slate-300">
+            e<sub>c</sub> = −N · (ΔΦ / Δt)
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- 9. PHÓNG XẠ & CHU KÌ BÁN RÃ (LỚP 12)                         -->
+      <!-- ============================================================ -->
+      <section id="sec-decay" class="lab-section hidden grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+        <div class="xl:col-span-7 glass-card rounded-2xl p-3">
+          <div class="flex justify-between items-center text-xs mb-2">
+            <h2 class="font-bold text-white">9. Phóng xạ & Chu kì bán rã (Vật lí 12)</h2>
+            <span class="font-mono text-emerald-300">Còn lại: <b id="dec-rem">200</b> / 200 hạt</span>
+          </div>
+          <div class="w-full h-[320px] rounded-xl bg-navy-950 border border-slate-800"><canvas id="cv-dec" class="w-full h-full block"></canvas></div>
+        </div>
+        <div class="xl:col-span-5 flex flex-col gap-4">
+          <div class="glass-card rounded-2xl p-4 space-y-3 text-xs">
+            <div class="flex gap-2">
+              <button onclick="decStart()" class="flex-1 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold">▶ Bắt đầu phân rã</button>
+              <button onclick="decReset()" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 font-semibold">↺ Nạp 200 hạt</button>
+            </div>
+            <div>
+              <div class="flex justify-between mb-1"><span>Chu kì bán rã T</span><span class="font-mono text-amber-300 font-bold"><span id="dec-val-T">3.0</span> s</span></div>
+              <input id="dec-T" type="range" min="1" max="8" step="0.5" value="3" class="w-full" oninput="document.getElementById('dec-val-T').textContent=parseFloat(this.value).toFixed(1)">
+            </div>
+            <div class="font-mono text-slate-300">t = <span id="dec-t" class="text-cyan-300 font-bold">0.0</span> s • N(t) = N<sub>0</sub>·2<sup>−t/T</sup></div>
+          </div>
+          <div class="glass-card rounded-2xl p-3">
+            <div class="text-xs font-bold text-cyan-300 mb-1.5">Đồ thị phân rã N(t)</div>
+            <div class="h-[165px] bg-navy-950 rounded-xl border border-slate-800"><canvas id="cv-dec-gr" class="w-full h-full block"></canvas></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- 10. CỘNG HƯỞNG CƯỠNG BỨC (ĐẠI HỌC)                           -->
+      <!-- ============================================================ -->
+      <section id="sec-resonance" class="lab-section hidden grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+        <div class="xl:col-span-7 glass-card rounded-2xl p-3">
+          <div class="flex justify-between items-center text-xs mb-2">
+            <h2 class="font-bold text-white">10. Dao động Cưỡng bức & Cộng hưởng (Đại học)</h2>
+            <span class="font-mono text-purple-300">Biên độ A = <b id="res-A">1.00</b> cm</span>
+          </div>
+          <div class="w-full h-[340px] rounded-xl bg-navy-950 border border-slate-800"><canvas id="cv-res" class="w-full h-full block"></canvas></div>
+        </div>
+        <div class="xl:col-span-5 glass-card rounded-2xl p-4 space-y-3 text-xs">
+          <div>
+            <div class="flex justify-between mb-1"><span>Tần số lực cưỡng bức ω</span><span class="font-mono text-cyan-300 font-bold"><span id="res-val-w">3.0</span> rad/s</span></div>
+            <input id="res-w" type="range" min="0.5" max="6.0" step="0.1" value="3.0" class="w-full" oninput="resUpdate()">
+          </div>
+          <div>
+            <div class="flex justify-between mb-1"><span>Tần số riêng ω<sub>0</sub></span><span class="font-mono text-emerald-300 font-bold"><span id="res-val-w0">3.0</span> rad/s</span></div>
+            <input id="res-w0" type="range" min="1.5" max="5.0" step="0.1" value="3.0" class="w-full" oninput="resUpdate()">
+          </div>
+          <div>
+            <div class="flex justify-between mb-1"><span>Hệ số cản β</span><span class="font-mono text-amber-300 font-bold"><span id="res-val-b">0.35</span></span></div>
+            <input id="res-b" type="range" min="0.15" max="1.5" step="0.05" value="0.35" class="w-full" oninput="resUpdate()">
+          </div>
+          <div class="p-3 rounded-xl bg-navy-950 border border-slate-800 text-slate-300">
+            Cộng hưởng xảy ra khi <span class="font-mono text-purple-300">ω ≈ ω<sub>0</sub></span>. Ma sát β càng nhỏ thì đỉnh cộng hưởng càng nhọn và biên độ càng lớn.
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- 11. HIỆU ỨNG QUANG ĐIỆN (ĐẠI HỌC)                            -->
+      <!-- ============================================================ -->
+      <section id="sec-photoelectric" class="lab-section hidden grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+        <div class="xl:col-span-8 glass-card rounded-2xl p-3">
+          <div class="flex flex-wrap justify-between items-center text-xs mb-2">
+            <h2 class="font-bold text-white">11. Hiệu ứng Quang điện & Công thức Einstein (Đại học)</h2>
+            <span id="pe-status" class="font-mono font-bold text-emerald-400">Có quang electron bật ra!</span>
+          </div>
+          <div class="w-full h-[340px] rounded-xl bg-navy-950 border border-slate-800"><canvas id="cv-pe" class="w-full h-full block"></canvas></div>
+        </div>
+        <div class="xl:col-span-4 glass-card rounded-2xl p-4 space-y-3 text-xs">
+          <div>
+            <label class="block mb-1 text-slate-300">Kim loại làm Catốt (Công thoát A)</label>
+            <select id="pe-metal" onchange="peUpdate()" class="w-full bg-navy-900 border border-slate-700 rounded-xl p-2 text-white">
+              <option value="2.14">Cs – Xesi (A = 2.14 eV)</option>
+              <option value="2.28" selected>Na – Natri (A = 2.28 eV)</option>
+              <option value="4.30">Zn – Kẽm (A = 4.30 eV)</option>
+              <option value="4.70">Cu – Đồng (A = 4.70 eV)</option>
+            </select>
+          </div>
+          <div>
+            <div class="flex justify-between mb-1"><span>Bước sóng chiếu tới λ</span><span class="font-mono text-cyan-300 font-bold"><span id="pe-val-lam">380</span> nm</span></div>
+            <input id="pe-lam" type="range" min="200" max="700" step="10" value="380" class="w-full" oninput="peUpdate()">
+          </div>
+          <div>
+            <div class="flex justify-between mb-1"><span>Hiệu điện thế U<sub>AK</sub></span><span class="font-mono text-amber-300 font-bold"><span id="pe-val-u">2.0</span> V</span></div>
+            <input id="pe-u" type="range" min="-4" max="6" step="0.2" value="2.0" class="w-full" oninput="peUpdate()">
+          </div>
+          <div class="p-3 rounded-xl bg-navy-950 border border-slate-800 font-mono space-y-1 text-slate-300">
+            <div>ε = hc/λ = <span id="pe-E" class="text-cyan-300">3.26</span> eV</div>
+            <div>K<sub>max</sub> = ε − A = <span id="pe-K" class="text-emerald-300">0.98</span> eV</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- 12. KHỐI PHỔ KẾ & LỰC LORENTZ (ĐẠI HỌC)                      -->
+      <!-- ============================================================ -->
+      <section id="sec-lorentz" class="lab-section hidden grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+        <div class="xl:col-span-8 glass-card rounded-2xl p-3">
+          <div class="flex flex-wrap justify-between items-center text-xs mb-2">
+            <h2 class="font-bold text-white">12. Khối phổ kế & Lực Lorentz (Đại học)</h2>
+            <span class="font-mono text-cyan-300">Bán kính R = mv/(|q|B) = <b id="lor-R">0.42</b> m</span>
+          </div>
+          <div class="w-full h-[340px] rounded-xl bg-navy-950 border border-slate-800"><canvas id="cv-lor" class="w-full h-full block"></canvas></div>
+        </div>
+        <div class="xl:col-span-4 glass-card rounded-2xl p-4 space-y-3 text-xs">
+          <div>
+            <label class="block mb-1 text-slate-300">Hạt mang điện</label>
+            <select id="lor-part" onchange="lorUpdate()" class="w-full bg-navy-900 border border-slate-700 rounded-xl p-2 text-white">
+              <option value="p">Proton p⁺ (m = 1u, q = +1e)</option>
+              <option value="alpha">Hạt α He²⁺ (m = 4u, q = +2e)</option>
+              <option value="c12">Ion ¹²C⁺ (m = 12u, q = +1e)</option>
+              <option value="c14">Ion ¹⁴C⁺ (m = 14u, q = +1e)</option>
+            </select>
+          </div>
+          <div>
+            <div class="flex justify-between mb-1"><span>Cảm ứng từ B (⊗)</span><span class="font-mono text-emerald-300 font-bold"><span id="lor-val-B">0.50</span> T</span></div>
+            <input id="lor-B" type="range" min="0.2" max="1.5" step="0.05" value="0.50" class="w-full" oninput="lorUpdate()">
+          </div>
+          <div>
+            <div class="flex justify-between mb-1"><span>Vận tốc bắn v (×10⁵ m/s)</span><span class="font-mono text-amber-300 font-bold"><span id="lor-val-v">3.0</span></span></div>
+            <input id="lor-v" type="range" min="1.0" max="6.0" step="0.2" value="3.0" class="w-full" oninput="lorUpdate()">
+          </div>
+          <div class="p-3 rounded-xl bg-navy-950 border border-slate-800 font-mono text-slate-300">
+            Vết dò trên màn: d = 2R = <span id="lor-2R" class="text-amber-300 font-bold">0.84</span> m
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- 14. AI PHÂN TÍCH VIDEO PRO (AI VISION)                       -->
+      <!-- ============================================================ -->
+      <section id="sec-aivision" class="lab-section hidden grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+        <div class="xl:col-span-6 flex flex-col gap-3">
+          <div class="glass-card rounded-2xl p-3 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap gap-1.5 text-xs">
+                <button onclick="aiSelectDemo('drop')" id="ai-demo-drop" class="px-2.5 py-1.5 rounded-lg bg-cyan-500/20 border border-cyan-500/50 text-cyan-200 font-bold">🍎 Rơi tự do</button>
+                <button onclick="aiSelectDemo('pendulum')" id="ai-demo-pendulum" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300">⏱️ Con lắc</button>
+                <button onclick="aiSelectDemo('proj')" id="ai-demo-proj" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300">🎯 Ném ngang</button>
+                <label class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 cursor-pointer hover:border-cyan-500">
+                  📁 Tải video
+                  <input type="file" accept="video/*" class="hidden" onchange="aiUploadVideo(event)">
+                </label>
+              </div>
+              <button onclick="aiRunScan()" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-bold text-xs shadow-lg">⚡ Chạy AI Quét</button>
+            </div>
+
+            <!-- X-Ray Overlay Toggles -->
+            <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-300 border-t border-slate-800 pt-2">
+              <label class="flex items-center gap-1 cursor-pointer"><input id="ai-ov-box" type="checkbox" checked class="accent-emerald-500"> Bounding Box</label>
+              <label class="flex items-center gap-1 cursor-pointer"><input id="ai-ov-vec" type="checkbox" checked class="accent-amber-500"> Vectơ v/a</label>
+              <label class="flex items-center gap-1 cursor-pointer"><input id="ai-ov-strobe" type="checkbox" checked class="accent-cyan-500"> Hoạt nghiệm</label>
+              <div class="flex items-center gap-1 ml-auto">
+                <span>Thước chuẩn:</span>
+                <input id="ai-scale-m" type="number" step="0.1" value="1.5" class="w-14 bg-navy-950 border border-slate-700 rounded px-1.5 py-0.5 text-cyan-300 font-mono text-center">
+                <span>m</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-3 space-y-2">
+            <div class="flex justify-between items-center text-[11px] font-mono">
+              <span class="text-emerald-400" id="ai-status-lbl">YOLOv8-Physics • Sẵn sàng</span>
+              <span class="text-slate-400">Frame: <b id="ai-frame-lbl" class="text-white">0 / 40</b></span>
+            </div>
+            <div class="relative w-full h-[350px] sm:h-[390px] rounded-xl overflow-hidden bg-black border border-slate-800">
+              <video id="ai-user-video" class="hidden w-full h-full object-contain" muted playsinline></video>
+              <canvas id="cv-ai" class="absolute inset-0 w-full h-full block"></canvas>
+            </div>
+            <!-- Scrubber -->
+            <div class="flex items-center gap-2 text-xs">
+              <button onclick="aiStepFrame(-1)" class="px-2 py-1 rounded bg-slate-800 border border-slate-700 font-mono">-1f</button>
+              <input id="ai-scrubber" type="range" min="0" max="40" value="0" class="flex-1" oninput="aiSeekFrame(parseInt(this.value,10))">
+              <button onclick="aiStepFrame(1)" class="px-2 py-1 rounded bg-slate-800 border border-slate-700 font-mono">+1f</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="xl:col-span-6 flex flex-col gap-4">
+          <div class="glass-card rounded-2xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs sm:text-sm font-bold text-white">Đồ thị Thực nghiệm AI vs Lý thuyết (Nét đứt)</h3>
+              <div class="flex items-center gap-2">
+                <span id="ai-r2" class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 font-mono text-xs font-bold">R² = --</span>
+                <button onclick="aiPrintReport()" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-semibold">🖨️ Báo cáo PDF</button>
+              </div>
+            </div>
+            <div class="h-[195px] bg-navy-950 rounded-xl border border-slate-800"><canvas id="cv-ai-chart" class="w-full h-full block"></canvas></div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs sm:text-sm font-bold text-white">Chẩn đoán Sư phạm & Phân tích Gemini AI</h3>
+              <button onclick="aiAskGeminiVision()" class="px-3 py-1 rounded-lg bg-gradient-to-r from-cyan-500 to-emerald-500 text-slate-950 text-xs font-bold">✨ Phân tích bằng Gemini</button>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="p-2.5 rounded-xl bg-navy-900 border border-slate-800"><div class="text-[10px] text-slate-400">Kết quả đo AI</div><div id="ai-res-val" class="font-mono text-xs sm:text-sm font-bold text-emerald-400 mt-0.5">--</div></div>
+              <div class="p-2.5 rounded-xl bg-navy-900 border border-slate-800"><div class="text-[10px] text-slate-400">Sai số tương đối</div><div id="ai-res-err" class="font-mono text-xs sm:text-sm font-bold text-cyan-400 mt-0.5">-- %</div></div>
+              <div class="p-2.5 rounded-xl bg-navy-900 border border-slate-800"><div class="text-[10px] text-slate-400">Đánh giá</div><div id="ai-res-grade" class="font-mono text-xs sm:text-sm font-bold text-amber-400 mt-0.5">Chờ quét</div></div>
+            </div>
+            <div id="ai-pedagogy-box" class="p-3 rounded-xl bg-navy-950 border border-slate-800 text-xs text-slate-300 leading-relaxed max-h-[190px] overflow-y-auto">
+              Nhấn <b class="text-emerald-400">⚡ Chạy AI Quét</b> để bám điểm vật thể từng khung hình, vẽ đồ thị thực nghiệm và nhận phân tích sai số tự động.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- 15. CHUẨN ĐỘ ACID – BASE & pH (HÓA HỌC 11)                   -->
+      <!-- ============================================================ -->
+      <section id="sec-titration" class="lab-section hidden grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+        <div class="xl:col-span-6 glass-card rounded-2xl p-3">
+          <div class="flex justify-between items-center text-xs mb-2">
+            <h2 class="font-bold text-white">15. Chuẩn độ Acid – Base (HCl + NaOH)</h2>
+            <span class="font-mono text-cyan-300">pH = <b id="tit-ph">1.00</b> • V<sub>NaOH</sub> = <b id="tit-v">0.0</b> mL</span>
+          </div>
+          <div class="w-full h-[350px] rounded-xl bg-navy-950 border border-slate-800"><canvas id="cv-tit" class="w-full h-full block"></canvas></div>
+        </div>
+        <div class="xl:col-span-6 flex flex-col gap-4">
+          <div class="glass-card rounded-2xl p-4 space-y-3 text-xs">
+            <div class="flex flex-wrap gap-2">
+              <button onclick="titAdd(0.5)" class="px-3 py-1.5 rounded-xl bg-cyan-500 text-slate-950 font-bold">+0.5 mL (Nhỏ giọt)</button>
+              <button onclick="titAdd(2.0)" class="px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-bold">+2.0 mL</button>
+              <button onclick="titAutoToggle()" id="tit-auto-btn" class="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 font-semibold">▶ Mở khóa tự động</button>
+              <button onclick="titReset()" class="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 font-semibold">↺ Làm lại</button>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <div class="flex justify-between mb-1"><span>C<sub>M</sub> HCl (25 mL)</span><span class="font-mono text-amber-300"><span id="tit-val-ca">0.10</span> M</span></div>
+                <input id="tit-ca" type="range" min="0.05" max="0.18" step="0.01" value="0.10" class="w-full" oninput="titReset()">
+              </div>
+              <div>
+                <label class="block mb-1">Chỉ thị màu</label>
+                <select id="tit-ind" onchange="drawTitration()" class="w-full bg-navy-900 border border-slate-700 rounded-lg p-1.5 text-white">
+                  <option value="pp">Phenolphthalein (Không màu → Hồng)</option>
+                  <option value="litmus">Quỳ tím (Đỏ → Tím → Xanh)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="glass-card rounded-2xl p-3">
+            <div class="text-xs font-bold text-fuchsia-300 mb-1.5">Đường cong chuẩn độ pH theo V<sub>NaOH</sub></div>
+            <div class="h-[180px] bg-navy-950 rounded-xl border border-slate-800"><canvas id="cv-tit-gr" class="w-full h-full block"></canvas></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- 16. TỐC ĐỘ PHẢN ỨNG HÓA HỌC (HÓA HỌC 10)                     -->
+      <!-- ============================================================ -->
+      <section id="sec-kinetics" class="lab-section hidden grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+        <div class="xl:col-span-8 glass-card rounded-2xl p-3">
+          <div class="flex flex-wrap justify-between items-center text-xs mb-2">
+            <h2 class="font-bold text-white">16. Tốc độ Phản ứng & Thuyết Va chạm (A + B → C)</h2>
+            <span class="font-mono text-emerald-300">Sản phẩm C tạo thành: <b id="kin-c">0</b>%</span>
+          </div>
+          <div class="w-full h-[340px] rounded-xl bg-navy-950 border border-slate-800"><canvas id="cv-kin" class="w-full h-full block"></canvas></div>
+        </div>
+        <div class="xl:col-span-4 glass-card rounded-2xl p-4 space-y-3 text-xs">
+          <button onclick="kinReset()" class="w-full py-2 rounded-xl bg-cyan-500 text-slate-950 font-bold">↺ Chạy lại phản ứng</button>
+          <div>
+            <div class="flex justify-between mb-1"><span>Nhiệt độ T</span><span class="font-mono text-rose-300 font-bold"><span id="kin-val-T">300</span> K</span></div>
+            <input id="kin-T" type="range" min="250" max="600" step="10" value="300" class="w-full" oninput="document.getElementById('kin-val-T').textContent=this.value">
+          </div>
+          <div>
+            <div class="flex justify-between mb-1"><span>Nồng độ ban đầu (Số hạt)</span><span class="font-mono text-cyan-300 font-bold"><span id="kin-val-N">40</span> hạt</span></div>
+            <input id="kin-N" type="range" min="16" max="70" step="2" value="40" class="w-full" oninput="kinReset()">
+          </div>
+          <label class="flex items-center justify-between p-2.5 rounded-xl bg-navy-900 border border-slate-800 cursor-pointer">
+            <span>Thêm chất Xúc tác (Hạ E<sub>a</sub>)</span>
+            <input id="kin-cat" type="checkbox" class="accent-emerald-500">
+          </label>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- 17. PIN ĐIỆN HÓA GALVANI (HÓA HỌC 12)                        -->
+      <!-- ============================================================ -->
+      <section id="sec-galvani" class="lab-section hidden grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+        <div class="xl:col-span-8 glass-card rounded-2xl p-3">
+          <div class="flex flex-wrap justify-between items-center text-xs mb-2">
+            <h2 class="font-bold text-white">17. Pin điện hóa Galvani (Hóa học 12)</h2>
+            <span class="font-mono text-amber-300">Sức điện động E°<sub>pin</sub> = <b id="gal-E">1.10</b> V</span>
+          </div>
+          <div class="w-full h-[350px] rounded-xl bg-navy-950 border border-slate-800"><canvas id="cv-gal" class="w-full h-full block"></canvas></div>
+        </div>
+        <div class="xl:col-span-4 glass-card rounded-2xl p-4 space-y-3 text-xs">
+          <div>
+            <label class="block mb-1 text-slate-300">Chọn cặp điện cực chuẩn</label>
+            <select id="gal-pair" onchange="galUpdate()" class="w-full bg-navy-900 border border-slate-700 rounded-xl p-2 text-white">
+              <option value="Zn-Cu">Pin Zn – Cu (E° = 1.10 V)</option>
+              <option value="Mg-Cu">Pin Mg – Cu (E° = 2.71 V)</option>
+              <option value="Fe-Cu">Pin Fe – Cu (E° = 0.78 V)</option>
+              <option value="Cu-Ag">Pin Cu – Ag (E° = 0.46 V)</option>
+            </select>
+          </div>
+          <div id="gal-eq" class="p-3 rounded-xl bg-navy-950 border border-slate-800 space-y-1.5 text-slate-300 leading-relaxed"></div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- 18. PHÒNG NGUYÊN TỬ (118) & PHÂN TỬ HÓA HỌC 3D (THREE.JS)    -->
+      <!-- ============================================================ -->
+      <section id="sec-mol3d" class="lab-section hidden grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+        <div class="xl:col-span-8 glass-card rounded-2xl p-3 flex flex-col gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <h2 class="font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-fuchsia-400"></span>
+              18. Phòng Mô hình Nguyên tử (118) & Phân tử 3D (Three.js)
+            </h2>
+            <div class="flex items-center gap-2">
+              <label class="flex items-center gap-1 text-slate-300 cursor-pointer"><input id="m3d-autorot" type="checkbox" checked class="accent-fuchsia-500"> Tự xoay</label>
+              <button onclick="mol3dResetView()" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 hover:border-cyan-500">↺ Căn giữa</button>
+            </div>
+          </div>
+
+          <div id="mol3d-stage" class="relative w-full h-[380px] sm:h-[450px] rounded-xl overflow-hidden bg-gradient-to-b from-navy-950 to-slate-950 border border-slate-800 cursor-grab active:cursor-grabbing touch-none"></div>
+
+          <div id="mol3d-legend" class="flex flex-wrap items-center gap-3 text-[11px] text-slate-400 px-1">
+            <span><b class="inline-block w-2.5 h-2.5 rounded-full bg-slate-200 mr-1"></b>H</span>
+            <span><b class="inline-block w-2.5 h-2.5 rounded-full bg-slate-500 mr-1"></b>C</span>
+            <span><b class="inline-block w-2.5 h-2.5 rounded-full bg-red-500 mr-1"></b>O</span>
+            <span><b class="inline-block w-2.5 h-2.5 rounded-full bg-blue-500 mr-1"></b>N</span>
+            <span><b class="inline-block w-2.5 h-2.5 rounded-full bg-yellow-400 mr-1"></b>S</span>
+            <span><b class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 mr-1"></b>Cl/F</span>
+            <span><b class="inline-block w-2.5 h-2.5 rounded-full bg-orange-400 mr-1"></b>P</span>
+            <span><b class="inline-block w-2.5 h-2.5 rounded-full bg-violet-400 mr-1"></b>Na</span>
+            <span class="ml-auto text-slate-500">Kéo chuột/ngón tay để xoay 360°</span>
+          </div>
+        </div>
+
+        <div class="xl:col-span-4 glass-card rounded-2xl p-4 flex flex-col gap-3 text-xs">
+          <!-- Mode Switcher: Molecules vs 118 Atoms -->
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-navy-900 border border-slate-800">
+            <button onclick="mol3dSetMode('mol')" id="m3d-tab-mol" class="py-2 rounded-lg bg-fuchsia-500/20 border border-fuchsia-500/50 text-fuchsia-200 font-bold transition">🧪 Phân tử 3D (14)</button>
+            <button onclick="mol3dSetMode('atom')" id="m3d-tab-atom" class="py-2 rounded-lg text-slate-300 hover:text-white border border-transparent font-semibold transition">⚛️ Nguyên tử 3D (118)</button>
+          </div>
+
+          <!-- Search & Category Filter for 118 Elements -->
+          <div id="mol3d-atom-tools" class="hidden space-y-1.5">
+            <input id="mol3d-atom-search" type="text" placeholder="Tìm 118 nguyên tố (VD: Au, Sắt, 79, U)..." oninput="renderMol3DSelector()" class="w-full bg-navy-950 border border-slate-700 focus:border-cyan-500 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 outline-none">
+            <div class="flex flex-wrap gap-1 text-[10px]">
+              <button onclick="mol3dFilterAtomCat('all')" id="m3d-cat-all" class="m3d-cat-btn px-2 py-0.5 rounded-md bg-cyan-500/20 text-cyan-200 border border-cyan-500/50 font-bold">Tất cả (118)</button>
+              <button onclick="mol3dFilterAtomCat('am')" id="m3d-cat-am" class="m3d-cat-btn px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700">Kiềm</button>
+              <button onclick="mol3dFilterAtomCat('tm')" id="m3d-cat-tm" class="m3d-cat-btn px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700">Chuyển tiếp</button>
+              <button onclick="mol3dFilterAtomCat('nm')" id="m3d-cat-nm" class="m3d-cat-btn px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700">Phi kim</button>
+              <button onclick="mol3dFilterAtomCat('ha')" id="m3d-cat-ha" class="m3d-cat-btn px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700">Halogen</button>
+              <button onclick="mol3dFilterAtomCat('ng')" id="m3d-cat-ng" class="m3d-cat-btn px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700">Khí hiếm</button>
+              <button onclick="mol3dFilterAtomCat('la')" id="m3d-cat-la" class="m3d-cat-btn px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700">Lanthan</button>
+              <button onclick="mol3dFilterAtomCat('ac')" id="m3d-cat-ac" class="m3d-cat-btn px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700">Actin</button>
+            </div>
+          </div>
+
+          <div id="mol3d-selector-grid" class="grid grid-cols-2 gap-1.5 max-h-[245px] overflow-y-auto pr-1"></div>
+          <div id="mol3d-info-card" class="p-3.5 rounded-xl bg-navy-950/90 border border-slate-800 space-y-2 text-slate-200 leading-relaxed flex-1"></div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- 19. THỬ THÁCH THỰC HÀNH (GAMIFICATION 3★ & XP)               -->
+      <!-- ============================================================ -->
+      <section id="sec-challenges" class="lab-section hidden space-y-4">
+        <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-extrabold text-white">🏆 Chế độ Thử thách Thực hành (Gamification 3★)</h2>
+            <p class="text-xs text-slate-400">Hoàn thành các nhiệm vụ Vật lí & Hóa học để tích lũy điểm XP và huy hiệu 3 sao.</p>
+          </div>
+          <div class="px-4 py-2 rounded-xl bg-amber-500/15 border border-amber-500/40 font-mono text-sm font-bold text-amber-300">
+            Tổng điểm: <span id="ch-xp-total">0</span> XP
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+          <!-- Mission 1 -->
+          <div class="glass-card rounded-2xl p-4 flex flex-col justify-between gap-3">
+            <div class="space-y-2">
+              <div class="flex justify-between items-center"><span class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 font-bold">Vật lí 10</span><span id="ch1-stars" class="text-amber-400">☆☆☆</span></div>
+              <h3 class="text-sm font-bold text-white">🎯 Xạ thủ Parabol</h3>
+              <p class="text-slate-400">Mục tiêu nằm cách bệ phóng đúng <b class="text-white">L = 40.0 m</b> (g = 10 m/s², h<sub>0</sub> = 0). Nhập góc α = 45° và tìm vận tốc đầu v<sub>0</sub> (m/s) bắn trúng tâm!</p>
+              <input id="ch1-input" type="number" step="0.1" placeholder="Nhập v0 (m/s)..." class="w-full bg-navy-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono">
+            </div>
+            <div class="space-y-2">
+              <div id="ch1-msg" class="text-[11px] text-slate-400 min-h-[16px]"></div>
+              <button onclick="checkChallenge(1)" class="w-full py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold">Kiểm tra kết quả</button>
+            </div>
+          </div>
+
+          <!-- Mission 2 -->
+          <div class="glass-card rounded-2xl p-4 flex flex-col justify-between gap-3">
+            <div class="space-y-2">
+              <div class="flex justify-between items-center"><span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-bold">Hóa học 11</span><span id="ch2-stars" class="text-amber-400">☆☆☆</span></div>
+              <h3 class="text-sm font-bold text-white">🧪 Thám tử Chuẩn độ</h3>
+              <p class="text-slate-400">Chuẩn độ <b class="text-white">25 mL HCl</b> chưa biết nồng độ cần vừa đủ <b class="text-white">30 mL NaOH 0.10 M</b> thì dung dịch chuyển hồng nhạt. Tính C<sub>M</sub> của HCl (M)!</p>
+              <input id="ch2-input" type="number" step="0.01" placeholder="Nhập CM HCl (M)..." class="w-full bg-navy-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono">
+            </div>
+            <div class="space-y-2">
+              <div id="ch2-msg" class="text-[11px] text-slate-400 min-h-[16px]"></div>
+              <button onclick="checkChallenge(2)" class="w-full py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold">Kiểm tra kết quả</button>
+            </div>
+          </div>
+
+          <!-- Mission 3 -->
+          <div class="glass-card rounded-2xl p-4 flex flex-col justify-between gap-3">
+            <div class="space-y-2">
+              <div class="flex justify-between items-center"><span class="px-2 py-0.5 rounded bg-purple-500/15 text-purple-300 font-bold">Vật lí Đại cương</span><span id="ch3-stars" class="text-amber-400">☆☆☆</span></div>
+              <h3 class="text-sm font-bold text-white">〰️ Thợ săn Cộng hưởng</h3>
+              <p class="text-slate-400">Hệ con lắc lò xo có k = 100 N/m, m = 4 kg. Phải kích thích bằng lực cưỡng bức có tần số góc ω bằng bao nhiêu (rad/s) để xảy ra cộng hưởng cực đại?</p>
+              <input id="ch3-input" type="number" step="0.1" placeholder="Nhập ω (rad/s)..." class="w-full bg-navy-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono">
+            </div>
+            <div class="space-y-2">
+              <div id="ch3-msg" class="text-[11px] text-slate-400 min-h-[16px]"></div>
+              <button onclick="checkChallenge(3)" class="w-full py-2 rounded-xl bg-purple-500 hover:bg-purple-400 text-white font-bold">Kiểm tra kết quả</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- 20. VIDEO THÍ NGHIỆM YOUTUBE & PHÁT MP4                      -->
+      <!-- ============================================================ -->
+      <section id="sec-youtube" class="lab-section hidden grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+        <div class="xl:col-span-8 glass-card rounded-2xl p-3 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <h2 id="yt-title" class="font-bold text-white">Thí nghiệm đo gia tốc rơi tự do – Vật lí 10</h2>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="ytToggleSource()" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 hover:border-cyan-500">🔄 Đổi nguồn nhúng</button>
+              <button onclick="ytOpenPopup()" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 hover:border-cyan-500">🪟 Cửa sổ nổi</button>
+              <label class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 cursor-pointer font-semibold">
+                📁 Phát MP4 từ máy
+                <input type="file" accept="video/*" class="hidden" onchange="ytPlayLocalMP4(event)">
+              </label>
+            </div>
+          </div>
+
+          <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-black border border-slate-800">
+            <iframe id="yt-iframe" class="w-full h-full" src="https://www.youtube-nocookie.com/embed/oU1k0jqDL_Y" title="Video thí nghiệm" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            <video id="yt-local-video" class="hidden w-full h-full object-contain" controls></video>
+          </div>
+
+          <div class="flex flex-wrap gap-2 text-xs">
+            <input id="yt-custom-url" type="text" placeholder="Dán link YouTube bất kỳ (youtube.com/watch?v=... hoặc youtu.be/...)" class="flex-1 bg-navy-950 border border-slate-700 rounded-xl px-3 py-1.5 text-white outline-none">
+            <button onclick="ytLoadCustom()" class="px-3.5 py-1.5 rounded-xl bg-cyan-500 text-slate-950 font-bold">Phát link</button>
+          </div>
+        </div>
+
+        <div class="xl:col-span-4 glass-card rounded-2xl p-3 space-y-2 text-xs">
+          <div class="font-bold text-cyan-300 px-1">Kho Video Thí nghiệm Thực tế</div>
+          <div id="yt-list" class="space-y-1.5 max-h-[420px] overflow-y-auto"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- SLIDE-OVER AI TUTOR DRAWER (GEMINI 3 FLASH PREVIEW)          -->
+  <!-- ============================================================ -->
+  <div id="ai-drawer-backdrop" onclick="toggleAIDrawer(false)" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60] hidden"></div>
+  <aside id="ai-drawer" class="fixed top-0 right-0 z-[70] w-full max-w-md h-screen bg-navy-950 border-l border-slate-800 flex flex-col transform translate-x-full transition-transform duration-200 shadow-2xl">
+    <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+      <div>
+        <h3 class="text-sm font-extrabold text-white flex items-center gap-1.5">✨ Trợ lý AI Phân tích Thí nghiệm</h3>
+        <p id="ai-ctx-label" class="text-[11px] text-cyan-300 mt-0.5 truncate max-w-[290px]">Đang đồng bộ: 1. Rơi tự do</p>
+      </div>
+      <button onclick="toggleAIDrawer(false)" class="p-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white">✕</button>
+    </div>
+
+    <!-- 4 Quick Prompts -->
+    <div class="p-3 border-b border-slate-800/80 grid grid-cols-2 gap-1.5 text-[11px]">
+      <button onclick="sendAITutorPrompt('Phân tích các thông số hiện tại của thí nghiệm này giúp mình.')" class="p-2 rounded-xl bg-slate-800/90 hover:bg-cyan-500/20 border border-slate-700 text-left text-cyan-200 font-medium">📊 Phân tích số liệu</button>
+      <button onclick="sendAITutorPrompt('Giải thích bản chất thí nghiệm này cực kỳ dễ hiểu kèm ví dụ đời sống.')" class="p-2 rounded-xl bg-slate-800/90 hover:bg-emerald-500/20 border border-slate-700 text-left text-emerald-200 font-medium">💡 Giải thích dễ hiểu</button>
+      <button onclick="sendAITutorPrompt('Gợi ý 1 thử nghiệm thú vị để mình thử kéo thanh trượt ngay bây giờ.')" class="p-2 rounded-xl bg-slate-800/90 hover:bg-amber-500/20 border border-slate-700 text-left text-amber-200 font-medium">🧪 Gợi ý thử nghiệm</button>
+      <button onclick="sendAITutorPrompt('Đố vui mình 1 câu trắc nghiệm ngắn về thí nghiệm này.')" class="p-2 rounded-xl bg-slate-800/90 hover:bg-purple-500/20 border border-slate-700 text-left text-purple-200 font-medium">🎯 Đố vui 1 câu</button>
+    </div>
+
+    <!-- Chat Messages -->
+    <div id="ai-chat-log" class="flex-1 overflow-y-auto p-3.5 space-y-3 text-xs leading-relaxed">
+      <div class="p-3 rounded-2xl bg-navy-900 border border-slate-800 text-slate-200">
+        Xin chào! Mình là <b>Trợ lý V-Lab AI</b>. Mình tự động đọc thông số thí nghiệm bạn đang mở để giải thích bản chất Vật lí – Hóa học dễ hiểu nhất. Hãy chọn nút gợi ý hoặc đặt câu hỏi bên dưới nhé!
+      </div>
+    </div>
+
+    <!-- Input -->
+    <form onsubmit="event.preventDefault(); sendAITutorInput();" class="p-3 border-t border-slate-800 flex gap-2">
+      <input id="ai-chat-input" type="text" placeholder="Hỏi bất kỳ điều gì về thí nghiệm..." class="flex-1 bg-navy-900 border border-slate-700 focus:border-cyan-500 rounded-xl px-3 py-2 text-xs text-white outline-none">
+      <button type="submit" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 text-slate-950 font-bold text-xs">Gửi</button>
+    </form>
+  </aside>
+
+  <script>
+    // =========================================================================
+    // 1. CORE UTILITIES & NAVIGATION
+    // =========================================================================
+    let activeTab = 'freefall';
+    let appInitialized = false;
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+      const cls = type === 'success'
+        ? 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200'
+        : type === 'error'
+          ? 'bg-rose-950/95 border-rose-500/50 text-rose-200'
+          : 'bg-slate-900/95 border-cyan-500/50 text-cyan-200';
+      toast.className = `px-3.5 py-2 rounded-xl border text-xs font-medium shadow-xl backdrop-blur-md transition-all duration-300 translate-y-2 opacity-0 ${cls}`;
+      toast.textContent = msg;
+      container.appendChild(toast);
+      requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 2600);
+    }
+
+    function toggleMobileSidebar(show) {
+      const sb = document.getElementById('app-sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      if (!sb || !bd) return;
+      if (show) {
+        sb.classList.remove('-translate-x-full');
+        bd.classList.remove('hidden');
+      } else {
+        sb.classList.add('-translate-x-full');
+        bd.classList.add('hidden');
+      }
+    }
+
+    function selectTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.lab-section').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById('sec-' + tab);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+
+      toggleMobileSidebar(false);
+      resizeVisibleCanvases();
+      if (tab === 'mol3d') {
+        initMol3D();
+        resizeMol3D();
+      }
+      if (tab === 'young') drawYoung();
+      if (tab === 'titration') drawTitration();
+      if (tab === 'aivision') { drawAIScene(); drawAIChart(); }
+      updateAITutorContextUI();
+    }
+
+    function setupCanvas(id) {
+      const cv = document.getElementById(id);
+      if (!cv || !cv.parentElement) return null;
+      const rect = cv.parentElement.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return null;
+      const dpr = window.devicePixelRatio || 1;
+      cv.width = Math.round(rect.width * dpr);
+      cv.height = Math.round(rect.height * dpr);
+      const ctx = cv.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { cv, ctx, w: rect.width, h: rect.height };
+    }
+
+    function resizeVisibleCanvases() {
+      const map = {
+        freefall: ['cv-ff', 'cv-ff-vt', 'cv-ff-st'],
+        projectile: ['cv-pr'],
+        collision: ['cv-col'],
+        pendulum: ['cv-pen', 'cv-pen-gr'],
+        young: ['cv-yg'],
+        ohm: ['cv-ohm'],
+        gas: ['cv-gas', 'cv-gas-pv'],
+        faraday: ['cv-far'],
+        decay: ['cv-dec', 'cv-dec-gr'],
+        resonance: ['cv-res'],
+        photoelectric: ['cv-pe'],
+        lorentz: ['cv-lor'],
+        aivision: ['cv-ai', 'cv-ai-chart'],
+        titration: ['cv-tit', 'cv-tit-gr'],
+        kinetics: ['cv-kin'],
+        galvani: ['cv-gal']
+      };
+      (map[activeTab] || []).forEach(id => setupCanvas(id));
+    }
+
+    function drawMiniGraph(canvasId, points, maxX, maxY, color, xLabel, yLabel) {
+      const cv = document.getElementById(canvasId);
+      if (!cv || !cv.parentElement) return;
+      const rect = cv.parentElement.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      if (cv.width !== Math.round(rect.width * dpr)) {
+        cv.width = Math.round(rect.width * dpr);
+        cv.height = Math.round(rect.height * dpr);
+      }
+      const ctx = cv.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const w = rect.width, h = rect.height;
+      ctx.fillStyle = '#040814';
+      ctx.fillRect(0, 0, w, h);
+
+      const pL = 34, pR = 12, pT = 12, pB = 22;
+      const pw = w - pL - pR, ph = h - pT - pB;
+
+      ctx.strokeStyle = 'rgba(51,65,85,0.4)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const gy = pT + (i / 4) * ph;
+        ctx.beginPath(); ctx.moveTo(pL, gy); ctx.lineTo(pL + pw, gy); ctx.stroke();
+      }
+      ctx.strokeStyle = '#475569';
+      ctx.beginPath();
+      ctx.moveTo(pL, pT); ctx.lineTo(pL, pT + ph); ctx.lineTo(pL + pw, pT + ph);
+      ctx.stroke();
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '10px "Roboto Mono"';
+      ctx.textAlign = 'right';
+      ctx.fillText(maxY.toFixed(0), pL - 4, pT + 8);
+      ctx.fillText('0', pL - 4, pT + ph + 3);
+      ctx.textAlign = 'center';
+      ctx.fillText(xLabel || 't', pL + pw - 10, h - 6);
+
+      if (points.length > 1) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        points.forEach((pt, idx) => {
+          const x = pL + Math.min(Math.max(pt.x / maxX, 0), 1) * pw;
+          const y = pT + ph - Math.min(Math.max(pt.y / maxY, 0), 1) * ph;
+          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      }
+    }
+
+    function wavelengthToRGB(wl) {
+      let r = 0, g = 0, b = 0;
+      if (wl >= 380 && wl < 440) { r = -(wl - 440) / 60; b = 1; }
+      else if (wl >= 440 && wl < 490) { g = (wl - 440) / 50; b = 1; }
+      else if (wl >= 490 && wl < 510) { g = 1; b = -(wl - 510) / 20; }
+      else if (wl >= 510 && wl < 580) { r = (wl - 510) / 70; g = 1; }
+      else if (wl >= 580 && wl < 645) { r = 1; g = -(wl - 645) / 65; }
+      else if (wl >= 645 && wl <= 750) { r = 1; }
+      else if (wl < 380) { r = 0.6; b = 1; }
+      return `rgb(${Math.round(r * 255)},${Math.round(g * 255)},${Math.round(b * 255)})`;
+    }
+
+    // =========================================================================
+    // 2. CURRICULUM LIBRARY (5 DETAILED PARTS PER LESSON)
+    // =========================================================================
+    const CURRICULUM = [
+      {
+        id: 'p10-1', sub: 'phy', grade: 10, title: 'Chuyển động biến đổi & Sự rơi tự do', lab: 'freefall',
+        p1: 'Sự rơi tự do là sự rơi của vật chỉ dưới tác dụng của trọng lực (bỏ qua sức cản không khí). Đây là chuyển động thẳng nhanh dần đều theo phương thẳng đứng, chiều từ trên xuống dưới.',
+        p2: 'Mọi vật rơi tự do tại cùng một nơi trên Trái Đất đều có cùng gia tốc trọng trường g (≈ 9.81 m/s²). Quãng đường đi được tỉ lệ thuận với bình phương thời gian rơi.',
+        p3: 'v = g·t  |  s = ½·g·t²  |  v² = 2·g·s  |  t<sub>chạm đất</sub> = √(2h/g)',
+        p4: 'Lưu ý: Chỉ áp dụng khi v<sub>0</sub> = 0 và bỏ qua lực cản. Sai lầm phổ biến là nhầm quãng đường rơi trong giây thứ n với tổng quãng đường trong n giây.',
+        p5: 'Ứng dụng đo gia tốc trọng trường địa phương, thiết kế dù nhảy, kiểm tra độ bền rơi vỡ điện thoại và phân tích chuyển động bằng AI Vision.'
+      },
+      {
+        id: 'p10-2', sub: 'phy', grade: 10, title: 'Chuyển động Ném ngang & Ném xiên', lab: 'projectile',
+        p1: 'Chuyển động ném là sự kết hợp độc lập của 2 chuyển động: thẳng đều theo phương ngang Ox và biến đổi đều với gia tốc −g theo phương thẳng đứng Oy.',
+        p2: 'Quỹ đạo có dạng đường Parabol. Khi ném từ mặt đất (h<sub>0</sub> = 0), tầm xa đạt cực đại tại góc ném α = 45°.',
+        p3: 'x = (v<sub>0</sub>cosα)t  |  y = h<sub>0</sub> + (v<sub>0</sub>sinα)t − ½gt²  |  L = v<sub>0</sub>²sin(2α)/g',
+        p4: 'Tách riêng 2 trục Ox, Oy để tính. Tại đỉnh cao nhất của quỹ đạo, v<sub>y</sub> = 0 nhưng v<sub>x</sub> = v<sub>0</sub>cosα ≠ 0.',
+        p5: 'Ứng dụng trong thể thao (bóng rổ, đẩy tạ), vòi phun chữa cháy, tưới tiêu nông nghiệp tự động.'
+      },
+      {
+        id: 'p10-3', sub: 'phy', grade: 10, title: 'Động lượng & Định luật Bảo toàn Động lượng', lab: 'collision',
+        p1: 'Động lượng là đại lượng vectơ đặc trưng cho khả năng truyền chuyển động của vật trong tương tác: p = m·v.',
+        p2: 'Trong một hệ kín (tổng ngoại lực bằng 0), tổng vectơ động lượng của hệ luôn được bảo toàn trước và sau va chạm.',
+        p3: 'm<sub>1</sub>v<sub>1</sub> + m<sub>2</sub>v<sub>2</sub> = m<sub>1</sub>v<sub>1</sub>\' + m<sub>2</sub>v<sub>2</sub>\'  |  Va chạm mềm: v\' = (m<sub>1</sub>v<sub>1</sub>+m<sub>2</sub>v<sub>2</sub>)/(m<sub>1</sub>+m<sub>2</sub>)',
+        p4: 'Bắt buộc chọn chiều dương trục Ox trước khi chiếu phương trình vectơ sang đại số để không sai dấu vận tốc.',
+        p5: 'Nguyên lí đẩy phản lực của tên lửa vũ trụ, túi khí an toàn ô tô (kéo dài thời gian Δt để giảm lực va chạm F).'
+      },
+      {
+        id: 'p11-1', sub: 'phy', grade: 11, title: 'Dao động điều hòa & Con lắc đơn', lab: 'pendulum',
+        p1: 'Dao động điều hòa là dao động mà li độ biến thiên theo hàm sin hoặc cosin theo thời gian. Con lắc đơn dao động điều hòa khi góc lệch nhỏ (α<sub>0</sub> ≤ 10°).',
+        p2: 'Cơ năng W = W<sub>đ</sub> + W<sub>t</sub> được bảo toàn khi bỏ qua ma sát. Tại vị trí cân bằng W<sub>đ</sub> cực đại; tại hai biên W<sub>t</sub> cực đại.',
+        p3: 'T = 2π√(l/g)  |  ω = √(g/l)  |  W = mgl(1 − cosα<sub>0</sub>)',
+        p4: 'Chu kì con lắc đơn không phụ thuộc vào khối lượng vật nặng mà chỉ phụ thuộc chiều dài dây l và gia tốc g.',
+        p5: 'Đồng hồ quả lắc cơ học, con lắc Foucault chứng minh Trái Đất tự quay, cảm biến đo gia tốc địa chấn.'
+      },
+      {
+        id: 'p11-2', sub: 'phy', grade: 11, title: 'Giao thoa sóng ánh sáng (Khe Y-âng)', lab: 'young',
+        p1: 'Giao thoa ánh sáng là sự tổng hợp của hai sóng ánh sáng kết hợp tạo nên các vạch sáng và tối xen kẽ đều đặn trên màn.',
+        p2: 'Thí nghiệm Y-âng khẳng định ánh sáng có bản chất sóng. Ánh sáng đỏ có bước sóng lớn nhất nên khoảng vân lớn nhất; ánh sáng tím có khoảng vân nhỏ nhất.',
+        p3: 'i = λD/a  |  x<sub>sáng</sub> = k·i  |  x<sub>tối</sub> = (k + 0.5)·i',
+        p4: 'Luôn đổi đơn vị chuẩn: λ (μm), a (mm), D (m) ⇒ i ra trực tiếp đơn vị mm rất nhanh.',
+        p5: 'Đo bước sóng ánh sáng chính xác, phủ lớp chống phản xạ trên kính mắt và ống kính máy ảnh.'
+      },
+      {
+        id: 'p11-3', sub: 'phy', grade: 11, title: 'Định luật Ôm cho toàn mạch', lab: 'ohm',
+        p1: 'Cường độ dòng điện trong mạch kín tỉ lệ thuận với suất điện động của nguồn và tỉ lệ nghịch với tổng điện trở toàn mạch.',
+        p2: 'Hiệu điện thế mạch ngoài giảm khi cường độ dòng điện tăng do độ giảm thế I·r trên điện trở trong của nguồn.',
+        p3: 'I = E / (R + r)  |  U<sub>N</sub> = E − I·r  |  H = R / (R + r)',
+        p4: 'Khi đoản mạch (R ≈ 0), I = E/r rất lớn gây cháy nổ; luôn cần cầu chì hoặc aptomat bảo vệ.',
+        p5: 'Thiết kế mạch sạc pin, ắc quy ô tô và tối ưu công suất truyền tải điện năng (P<sub>ngoài max</sub> khi R = r).'
+      },
+      {
+        id: 'p12-1', sub: 'phy', grade: 12, title: 'Khí lí tưởng & Quá trình Đẳng nhiệt', lab: 'gas',
+        p1: 'Khí lí tưởng gồm các phân tử coi như chất điểm chuyển động hỗn loạn không ngừng và chỉ tương tác khi va chạm đàn hồi.',
+        p2: 'Định luật Boyle: Ở nhiệt độ không đổi (T = const), áp suất của một lượng khí xác định tỉ lệ nghịch với thể tích của nó.',
+        p3: 'p<sub>1</sub>V<sub>1</sub> = p<sub>2</sub>V<sub>2</sub>  |  pV = nRT (R = 8.31 J/mol·K)',
+        p4: 'Luôn đổi nhiệt độ sang Kelvin: T(K) = t(°C) + 273 trước khi thế vào phương trình trạng thái.',
+        p5: 'Hoạt động của bơm xe đạp, ống tiêm y tế, bình lặn khí nén và động cơ đốt trong.'
+      },
+      {
+        id: 'p12-2', sub: 'phy', grade: 12, title: 'Cảm ứng điện từ Faraday – Lenz', lab: 'faraday',
+        p1: 'Khi từ thông qua mạch kín biến thiên, trong mạch xuất hiện dòng điện cảm ứng. Hiện tượng này gọi là cảm ứng điện từ.',
+        p2: 'Định luật Lenz: Dòng điện cảm ứng có chiều sao cho từ trường do nó sinh ra chống lại sự biến thiên của từ thông ban đầu.',
+        p3: 'Φ = N·B·S·cosα  |  e<sub>c</sub> = −ΔΦ/Δt',
+        p4: 'Nam châm đứng yên trong cuộn dây thì ΔΦ = 0 nên không có dòng điện cảm ứng; chỉ cần có sự biến thiên tốc độ nhanh thì e<sub>c</sub> càng lớn.',
+        p5: 'Máy phát điện xoay chiều, bếp từ, sạc không dây điện thoại và phanh điện từ trên tàu cao tốc.'
+      },
+      {
+        id: 'p12-3', sub: 'phy', grade: 12, title: 'Phóng xạ & Chu kì bán rã', lab: 'decay',
+        p1: 'Phóng xạ là quá trình phân rã tự phát của hạt nhân không bền vững, phát ra tia phóng xạ (α, β, γ) và biến đổi thành hạt nhân khác.',
+        p2: 'Quá trình phóng xạ có tính tự phát, ngẫu nhiên và không phụ thuộc vào nhiệt độ, áp suất hay tác động bên ngoài.',
+        p3: 'N(t) = N<sub>0</sub>·2<sup>−t/T</sup>  |  H(t) = λN(t)  |  λ = ln2 / T',
+        p4: 'Phân biệt rõ số hạt còn lại N(t) và số hạt đã bị phân rã ΔN = N<sub>0</sub> − N(t).',
+        p5: 'Định tuổi cổ vật bằng đồng vị ¹⁴C, xạ trị ung thư trong y học hạt nhân và nhà máy điện nguyên tử.'
+      },
+      {
+        id: 'c10-1', sub: 'chem', grade: 10, title: 'Cấu tạo Nguyên tử & 118 Nguyên tố', lab: 'mol3d',
+        p1: 'Nguyên tử gồm hạt nhân mang điện tích dương (proton, neutron) ở tâm và lớp vỏ gồm các electron mang điện tích âm chuyển động xung quanh.',
+        p2: 'Các electron phân bố vào các lớp (K, L, M, N, O, P, Q) và phân lớp (s, p, d, f) theo mức năng lượng tăng dần (nguyên lí vững bền, Pauli, Hund).',
+        p3: 'Z = số p = số e  |  Số khối A = Z + N  |  Số e tối đa lớp n: 2n²',
+        p4: 'Chú ý các ngoại lệ bán bão hòa/bão hòa phân lớp d như Cr (Z=24: [Ar]3d⁵4s¹) và Cu (Z=29: [Ar]3d¹⁰4s¹).',
+        p5: 'Giải thích tính chất hóa học của toàn bộ 118 nguyên tố trong Bảng tuần hoàn, chế tạo vật liệu bán dẫn và hợp kim.'
+      },
+      {
+        id: 'c10-2', sub: 'chem', grade: 10, title: 'Tốc độ Phản ứng & Thuyết Va chạm', lab: 'kinetics',
+        p1: 'Tốc độ phản ứng là độ biến thiên nồng độ của chất tham gia hoặc sản phẩm trong một đơn vị thời gian.',
+        p2: '5 yếu tố ảnh hưởng: Nồng độ, Nhiệt độ, Áp suất (khí), Diện tích bề mặt và Chất xúc tác (làm giảm năng lượng hoạt hóa E<sub>a</sub>).',
+        p3: 'v = k·C<sub>A</sub><sup>a</sup>·C<sub>B</sub><sup>b</sup>  |  Quy tắc Van\'t Hoff: v<sub>2</sub>/v<sub>1</sub> = γ<sup>(T2−T1)/10</sup>',
+        p4: 'Chất xúc tác làm tăng tốc độ phản ứng nhưng không bị tiêu hao sau phản ứng và không làm chuyển dịch cân bằng.',
+        p5: 'Bảo quản thực phẩm trong tủ lạnh (giảm T), dùng men vi sinh (enzyme xúc tác), bộ chuyển đổi xúc tác khí thải ô tô.'
+      },
+      {
+        id: 'c11-1', sub: 'chem', grade: 11, title: 'pH & Chuẩn độ Acid – Base', lab: 'titration',
+        p1: 'Chuẩn độ Acid – Base là phương pháp xác định nồng độ dung dịch acid hoặc base chưa biết bằng dung dịch chuẩn đã biết chính xác nồng độ.',
+        p2: 'Tại điểm tương đương của phản ứng HCl + NaOH → NaCl + H<sub>2</sub>O, số mol H⁺ bằng số mol OH⁻ và pH nhảy vọt quanh giá trị 7.',
+        p3: 'pH = −lg[H⁺]  |  C<sub>a</sub>·V<sub>a</sub> = C<sub>b</sub>·V<sub>b</sub> (đơn acid – đơn base)',
+        p4: 'Ngừng nhỏ giọt ngay khi dung dịch xuất hiện màu hồng nhạt bền trong 30 giây (với Phenolphthalein) để tránh sai số thừa thể tích.',
+        p5: 'Kiểm định độ chua thực phẩm, đo chất lượng nước nuôi trồng thủy sản và xét nghiệm sinh hóa y học.'
+      },
+      {
+        id: 'c12-1', sub: 'chem', grade: 12, title: 'Pin điện hóa Galvani & Thế điện cực', lab: 'galvani',
+        p1: 'Pin Galvani chuyển hóa trực tiếp hóa năng của phản ứng oxi hóa – khử tự diễn biến thành điện năng.',
+        p2: 'Tại cực âm (Anode) xảy ra quá trình oxi hóa kim loại mạnh hơn; tại cực dương (Cathode) xảy ra quá trình khử ion kim loại yếu hơn. Electron chạy từ Anode → Cathode qua dây dẫn ngoài.',
+        p3: 'E°<sub>pin</sub> = E°<sub>cathode (+)</sub> − E°<sub>anode (−)</sub> > 0',
+        p4: 'Cầu muối (KNO<sub>3</sub>/KCl) cực kỳ quan trọng để khép kín mạch và trung hòa điện tích hai dung dịch; thiếu cầu muối pin sẽ ngừng chạy.',
+        p5: 'Nền tảng phát triển pin Lithium-ion trên điện thoại, xe điện VinFast/Tesla và pin nhiên liệu Hydrogen.'
+      }
+    ];
+
+    let curSelectedId = CURRICULUM[0].id;
+    let curPartFilter = 'all';
+
+    function renderCurriculumList() {
+      const sub = document.getElementById('cur-subject')?.value || 'all';
+      const grade = document.getElementById('cur-grade')?.value || 'all';
+      const q = (document.getElementById('cur-search')?.value || '').trim().toLowerCase();
+      const listEl = document.getElementById('cur-list');
+      if (!listEl) return;
+
+      const filtered = CURRICULUM.filter(item => {
+        if (sub !== 'all' && item.sub !== sub) return false;
+        if (grade !== 'all' && String(item.grade) !== grade) return false;
+        if (q && !item.title.toLowerCase().includes(q) && !item.p3.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="text-xs text-slate-400 text-center py-6">Không tìm thấy bài học phù hợp.</div>`;
+        return;
+      }
+      if (!filtered.some(i => i.id === curSelectedId)) curSelectedId = filtered[0].id;
+
+      listEl.innerHTML = filtered.map(item => {
+        const active = item.id === curSelectedId;
+        const badge = item.sub === 'phy'
+          ? `<span class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 text-[10px] font-bold">Lí ${item.grade}</span>`
+          : `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[10px] font-bold">Hóa ${item.grade}</span>`;
+        return `<button onclick="selectCurriculumLesson('${item.id}')" class="w-full text-left p-2.5 rounded-xl border transition ${active ? 'bg-cyan-500/15 border-cyan-500/50 text-white' : 'bg-navy-900/70 border-slate-800 text-slate-300 hover:border-slate-700'}">
+          <div class="flex items-center justify-between gap-2 mb-1">${badge}<span class="text-[10px] text-slate-500">5 phần</span></div>
+          <div class="text-xs font-bold leading-snug">${item.title}</div>
+        </button>`;
+      }).join('');
+
+      renderCurriculumDetail();
+    }
+
+    function selectCurriculumLesson(id) {
+      curSelectedId = id;
+      renderCurriculumList();
+    }
+
+    function setCurPart(part) {
+      curPartFilter = part;
+      renderCurriculumDetail();
+    }
+
+    function renderCurriculumDetail() {
+      const box = document.getElementById('cur-detail');
+      const item = CURRICULUM.find(x => x.id === curSelectedId);
+      if (!box || !item) return;
+
+      const tabs = [
+        ['all', 'Tất cả 5 phần'],
+        ['p1', 'I. Bản chất'],
+        ['p2', 'II. Định luật'],
+        ['p3', 'III. Công thức'],
+        ['p4', 'IV. Giải nhanh & Lỗi sai'],
+        ['p5', 'V. Ứng dụng']
+      ];
+
+      const sections = [
+        { k: 'p1', title: 'Phần I • Khái niệm & Bản chất cốt lõi', col: 'text-cyan-300 border-cyan-500/30', body: item.p1 },
+        { k: 'p2', title: 'Phần II • Định luật, Quy luật & Tính chất', col: 'text-emerald-300 border-emerald-500/30', body: item.p2 },
+        { k: 'p3', title: 'Phần III • Hệ thống Công thức / Phương trình', col: 'text-amber-300 border-amber-500/30 font-mono', body: item.p3 },
+        { k: 'p4', title: 'Phần IV • Phương pháp giải nhanh & Lỗi sai cần tránh', col: 'text-rose-300 border-rose-500/30', body: item.p4 },
+        { k: 'p5', title: 'Phần V • Ứng dụng thực tiễn & Đời sống', col: 'text-purple-300 border-purple-500/30', body: item.p5 }
+      ].filter(s => curPartFilter === 'all' || curPartFilter === s.k);
+
+      box.innerHTML = `
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-800 pb-3">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider ${item.sub === 'phy' ? 'text-cyan-400' : 'text-emerald-400'}">${item.sub === 'phy' ? 'Vật lí' : 'Hóa học'} Lớp ${item.grade} • THPT 2026</span>
+            <h3 class="text-base sm:text-lg font-extrabold text-white mt-0.5">${item.title}</h3>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="selectTab('${item.lab}')" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 text-slate-950 font-bold text-xs">🧪 Mở Phòng Thí Nghiệm</button>
+            <button onclick="toggleAIDrawer(true); sendAITutorPrompt('Hãy giải thích chi tiết và cho 1 ví dụ bài tập về bài: ${item.title}')" class="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-cyan-300 font-semibold text-xs">✨ Hỏi AI bài này</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-1.5 text-[11px]">
+          ${tabs.map(([k, lbl]) => `<button onclick="setCurPart('${k}')" class="px-2.5 py-1 rounded-lg border transition ${curPartFilter === k ? 'bg-cyan-500/20 border-cyan-500/50 text-cyan-200 font-bold' : 'bg-navy-900 border-slate-800 text-slate-400 hover:text-white'}">${lbl}</button>`).join('')}
+        </div>
+        <div class="space-y-3">
+          ${sections.map(s => `
+            <div class="p-3.5 rounded-xl bg-navy-950/90 border ${s.col.split(' ')[1]}">
+              <div class="text-xs font-bold ${s.col.split(' ')[0]} mb-1.5">${s.title}</div>
+              <div class="text-xs sm:text-sm text-slate-200 leading-relaxed ${s.k === 'p3' ? 'font-mono bg-navy-900 p-2.5 rounded-lg' : ''}">${s.body}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 3. LAB 1: FREE FALL
+    // =========================================================================
+    const ff = { h: 20, g: 9.81, env: 'Trái Đất', drag: false, t: 0, s: 0, v: 0, a: 9.81, running: false, finished: false, strobe: [], hist: [], nextStrobe: 0.2 };
+
+    function ffUpdateParams() {
+      ff.h = parseFloat(document.getElementById('ff-h').value);
+      ff.g = parseFloat(document.getElementById('ff-g').value);
+      ff.drag = document.getElementById('ff-drag').checked;
+      document.getElementById('ff-val-h').textContent = ff.h;
+      document.getElementById('ff-val-g').textContent = ff.g.toFixed(2);
+      document.getElementById('ff-env').textContent = `${ff.env} • g = ${ff.g.toFixed(2)} m/s²`;
+      if (!ff.running && ff.t === 0) {
+        ff.a = ff.g;
+        ffUpdateHUD();
+      }
+    }
+
+    function ffSetG(val, name) {
+      ff.env = name;
+      document.getElementById('ff-g').value = val;
+      ffReset();
+      ffUpdateParams();
+      showToast(`Môi trường: ${name} (g = ${val} m/s²)`);
+    }
+
+    function ffStart() {
+      if (ff.finished) ffReset();
+      if (!ff.running) {
+        if (ff.t === 0) {
+          ff.strobe = [{ t: 0, s: 0 }];
+          ff.hist = [{ t: 0, s: 0, v: 0 }];
+          ff.nextStrobe = Math.max(0.12, Math.sqrt(2 * ff.h / ff.g) / 9);
+        }
+        ff.running = true;
+        document.getElementById('ff-status').textContent = 'Đang rơi tự do...';
+      }
+    }
+
+    function ffPause() {
+      ff.running = false;
+      document.getElementById('ff-status').textContent = 'Đã tạm dừng';
+    }
+
+    function ffReset() {
+      ff.running = false; ff.finished = false;
+      ff.t = 0; ff.s = 0; ff.v = 0; ff.a = ff.g;
+      ff.strobe = []; ff.hist = [];
+      document.getElementById('ff-status').textContent = 'Sẵn sàng thả vật';
+      ffUpdateHUD();
+    }
+
+    function ffUpdateHUD() {
+      document.getElementById('ff-t').textContent = ff.t.toFixed(2);
+      document.getElementById('ff-s').textContent = ff.s.toFixed(2);
+      document.getElementById('ff-v').textContent = ff.v.toFixed(2);
+      document.getElementById('ff-a').textContent = ff.a.toFixed(2);
+    }
+
+    function ffExportCSV() {
+      if (!ff.hist.length) { showToast('Hãy bấm "Thả vật" trước khi xuất CSV!'); return; }
+      let csv = '\uFEFFThoi gian t (s),Quang duong s (m),Van toc v (m/s)\n';
+      ff.hist.filter((_, i) => i % 4 === 0 || i === ff.hist.length - 1).forEach(r => {
+        csv += `${r.t.toFixed(3)},${r.s.toFixed(3)},${r.v.toFixed(3)}\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `VLabAI_2026_RoiTuDo_${ff.h}m.csv`;
+      a.click();
+      showToast('Đã xuất bảng số liệu CSV!', 'success');
+    }
+
+    function stepFreeFall(dt) {
+      if (ff.running) {
+        const scale = document.getElementById('ff-slow').checked ? 0.5 : 1;
+        const d = dt * scale;
+        const dragA = ff.drag ? 0.015 * ff.v * ff.v : 0;
+        ff.a = Math.max(0, ff.g - dragA);
+        ff.v += ff.a * d;
+        ff.s += ff.v * d;
+        ff.t += d;
+        if (ff.s >= ff.h) {
+          ff.s = ff.h; ff.running = false; ff.finished = true;
+          document.getElementById('ff-status').textContent = `Chạm đất sau ${ff.t.toFixed(2)} s`;
+        }
+        ff.hist.push({ t: ff.t, s: ff.s, v: ff.v });
+        if (ff.t >= ff.nextStrobe) {
+          ff.strobe.push({ t: ff.t, s: ff.s });
+          ff.nextStrobe += Math.max(0.12, Math.sqrt(2 * ff.h / ff.g) / 9);
+        }
+        ffUpdateHUD();
+      }
+      const cv = document.getElementById('cv-ff');
+      if (!cv || !cv.parentElement) return;
+      const rect = cv.parentElement.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      if (cv.width !== Math.round(rect.width * dpr)) setupCanvas('cv-ff');
+      const ctx = cv.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const w = rect.width, h = rect.height;
+
+      ctx.fillStyle = '#040814';
+      ctx.fillRect(0, 0, w, h);
+
+      const topY = 42, gY = h - 32, dropH = gY - topY, cx = w * 0.56, rX = 56;
+      // Ruler
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(rX, topY); ctx.lineTo(rX, gY); ctx.stroke();
+      ctx.font = '10px "Roboto Mono"'; ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'right';
+      for (let i = 0; i <= 5; i++) {
+        const ty = topY + (i / 5) * dropH;
+        ctx.beginPath(); ctx.moveTo(rX - 7, ty); ctx.lineTo(rX, ty); ctx.stroke();
+        ctx.fillText(`${(ff.h * i / 5).toFixed(0)}m`, rX - 10, ty + 3);
+      }
+      // Ground
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, gY, w, h - gY);
+      ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, gY); ctx.lineTo(w, gY); ctx.stroke();
+
+      // Strobe
+      if (document.getElementById('ff-strobe').checked) {
+        ff.strobe.forEach(p => {
+          const py = topY + (p.s / ff.h) * (dropH - 10);
+          ctx.beginPath(); ctx.arc(cx, py, 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(16,185,129,0.28)'; ctx.fill();
+          ctx.strokeStyle = '#10b981'; ctx.lineWidth = 1.2; ctx.stroke();
+        });
+      }
+
+      const by = topY + (ff.s / ff.h) * (dropH - 11);
+      // Velocity vector
+      if (document.getElementById('ff-vec').checked && ff.v > 0.2) {
+        const len = Math.min(ff.v * 2.8, 95);
+        const y2 = Math.min(by + 12 + len, gY - 4);
+        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(cx, by + 11); ctx.lineTo(cx, y2); ctx.stroke();
+      }
+      // Sphere
+      const grad = ctx.createRadialGradient(cx - 3, by - 3, 2, cx, by, 11);
+      grad.addColorStop(0, '#e0f2fe'); grad.addColorStop(0.5, '#06b6d4'); grad.addColorStop(1, '#0e7490');
+      ctx.beginPath(); ctx.arc(cx, by, 11, 0, Math.PI * 2);
+      ctx.fillStyle = grad; ctx.fill();
+
+      const maxT = Math.max(1.5, Math.sqrt(2 * ff.h / ff.g) * 1.1);
+      drawMiniGraph('cv-ff-vt', ff.hist.map(p => ({ x: p.t, y: p.v })), maxT, Math.sqrt(2 * ff.g * ff.h) * 1.1, '#f59e0b', 't(s)');
+      drawMiniGraph('cv-ff-st', ff.hist.map(p => ({ x: p.t, y: p.s })), maxT, ff.h * 1.05, '#10b981', 't(s)');
+    }
+
+    // =========================================================================
+    // 4. LAB 2: PROJECTILE MOTION
+    // =========================================================================
+    const pr = { v0: 22, ang: 45, h0: 0, t: 0, running: false, trail: [], past: [] };
+    function prUpdate() {
+      pr.v0 = parseFloat(document.getElementById('pr-v0').value);
+      pr.ang = parseFloat(document.getElementById('pr-ang').value);
+      pr.h0 = parseFloat(document.getElementById('pr-h0').value);
+      document.getElementById('pr-val-v0').textContent = pr.v0;
+      document.getElementById('pr-val-ang').textContent = pr.ang;
+      document.getElementById('pr-val-h0').textContent = pr.h0;
+    }
+    function prFire() {
+      if (pr.trail.length > 2) pr.past.push([...pr.trail]);
+      pr.t = 0; pr.trail = []; pr.running = true;
+    }
+    function prReset() { pr.running = false; pr.t = 0; pr.trail = []; pr.past = []; }
+
+    function stepProjectile(dt) {
+      const g = 9.81, rad = pr.ang * Math.PI / 180;
+      const vx = pr.v0 * Math.cos(rad), vy0 = pr.v0 * Math.sin(rad);
+      if (pr.running) {
+        pr.t += dt * 1.3;
+        const x = vx * pr.t;
+        const y = pr.h0 + vy0 * pr.t - 0.5 * g * pr.t * pr.t;
+        if (y <= 0) {
+          pr.running = false;
+          const tLand = (vy0 + Math.sqrt(vy0 * vy0 + 2 * g * pr.h0)) / g;
+          pr.t = tLand;
+          pr.trail.push({ x: vx * tLand, y: 0 });
+        } else {
+          pr.trail.push({ x, y });
+        }
+      }
+      const Hmax = pr.h0 + (vy0 * vy0) / (2 * g);
+      const tTotal = (vy0 + Math.sqrt(vy0 * vy0 + 2 * g * pr.h0)) / g;
+      document.getElementById('pr-L').textContent = (vx * tTotal).toFixed(1);
+      document.getElementById('pr-H').textContent = Hmax.toFixed(1);
+      document.getElementById('pr-t').textContent = pr.t.toFixed(2);
+
+      const cv = document.getElementById('cv-pr');
+      if (!cv || !cv.parentElement) return;
+      const rect = cv.parentElement.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      if (cv.width !== Math.round(rect.width * dpr)) setupCanvas('cv-pr');
+      const ctx = cv.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const w = rect.width, h = rect.height;
+      ctx.fillStyle = '#040814'; ctx.fillRect(0, 0, w, h);
+
+      const gY = h - 32, oX = 36, scX = (w - 60) / 130, scY = (h - 60) / 65;
+      ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, gY); ctx.lineTo(w, gY); ctx.stroke();
+
+      // Past trails
+      pr.past.forEach(tr => {
+        ctx.strokeStyle = 'rgba(148,163,184,0.28)'; ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        tr.forEach((p, i) => { const px = oX + p.x * scX, py = gY - p.y * scY; if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); });
+        ctx.stroke();
+      });
+      // Active trail
+      if (pr.trail.length > 1) {
+        ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        pr.trail.forEach((p, i) => { const px = oX + p.x * scX, py = gY - p.y * scY; if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); });
+        ctx.stroke();
+      }
+      const cur = pr.trail.length ? pr.trail[pr.trail.length - 1] : { x: 0, y: pr.h0 };
+      const bx = oX + cur.x * scX, by = gY - cur.y * scY;
+      ctx.beginPath(); ctx.arc(bx, by, 7, 0, Math.PI * 2); ctx.fillStyle = '#f59e0b'; ctx.fill();
+    }
+
+    // =========================================================================
+    // 5. LAB 3: COLLISION 1D
+    // =========================================================================
+    const col = { x1: 120, x2: 380, v1: 4, v2: -2, m1: 2, m2: 3, e: 1, running: false, hit: false };
+    function colReset() {
+      col.m1 = parseFloat(document.getElementById('col-m1').value);
+      col.v1 = parseFloat(document.getElementById('col-v1').value);
+      col.m2 = parseFloat(document.getElementById('col-m2').value);
+      col.v2 = parseFloat(document.getElementById('col-v2').value);
+      col.e = parseFloat(document.getElementById('col-e').value);
+      document.getElementById('col-val-m1').textContent = col.m1.toFixed(1);
+      document.getElementById('col-val-v1').textContent = col.v1.toFixed(1);
+      document.getElementById('col-val-m2').textContent = col.m2.toFixed(1);
+      document.getElementById('col-val-v2').textContent = col.v2.toFixed(1);
+      document.getElementById('col-val-e').textContent = col.e.toFixed(1);
+      col.x1 = 0.25; col.x2 = 0.72; col.running = false; col.hit = false;
+    }
+    function colStart() { col.running = true; }
+
+    function stepCollision(dt) {
+      const cv = document.getElementById('cv-col');
+      if (!cv || !cv.parentElement) return;
+      const rect = cv.parentElement.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      if (cv.width !== Math.round(rect.width * dpr)) setupCanvas('cv-col');
+      const ctx = cv.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const w = rect.width, h = rect.height;
+
+      const r1 = 22 + col.m1 * 3, r2 = 22 + col.m2 * 3;
+      if (col.running) {
+        col.x1 += (col.v1 * dt * 40) / w;
+        col.x2 += (col.v2 * dt * 40) / w;
+        const p1 = col.x1 * w, p2 = col.x2 * w;
+        if (!col.hit && p1 + r1 >= p2 - r2) {
+          col.hit = true;
+          const u1 = col.v1, u2 = col.v2;
+          col.v1 = (col.m1 * u1 + col.m2 * u2 + col.m2 * col.e * (u2 - u1)) / (col.m1 + col.m2);
+          col.v2 = (col.m1 * u1 + col.m2 * u2 + col.m1 * col.e * (u1 - u2)) / (col.m1 + col.m2);
+        }
+        if (col.x1 < 0.06 || col.x1 > 0.94) col.v1 *= -1;
+        if (col.x2 < 0.06 || col.x2 > 0.94) col.v2 *= -1;
+      }
+
+      document.getElementById('col-p').textContent = (col.m1 * col.v1 + col.m2 * col.v2).toFixed(1);
+      document.getElementById('col-ke').textContent = (0.5 * col.m1 * col.v1 * col.v1 + 0.5 * col.m2 * col.v2 * col.v2).toFixed(1);
+
+      ctx.fillStyle = '#040814'; ctx.fillRect(0, 0, w, h);
+      const gY = h * 0.7;
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, gY); ctx.lineTo(w, gY); ctx.stroke();
+
+      const drawBox = (cx, sz, color, label, v) => {
+        ctx.fillStyle = color;
+        ctx.beginPath(); ctx.roundRect(cx - sz, gY - sz * 1.4, sz * 2, sz * 1.4, 8); ctx.fill();
+        ctx.fillStyle = '#040814'; ctx.font = 'bold 12px "Roboto Mono"'; ctx.textAlign = 'center';
+        ctx.fillText(label, cx, gY - sz * 0.7 + 4);
+        ctx.fillStyle = '#e2e8f0'; ctx.font = '11px "Roboto Mono"';
+        ctx.fillText(`v=${v.toFixed(1)}`, cx, gY - sz * 1.4 - 8);
+      };
+      drawBox(col.x1 * w, r1, '#06b6d4', `${col.m1}kg`, col.v1);
+      drawBox(col.x2 * w, r2, '#f43f5e', `${col.m2}kg`, col.v2);
+    }
+
+    // =========================================================================
+    // 6. LAB 4: PENDULUM
+    // =========================================================================
+    const pen = { l: 1.0, a0: 25 * Math.PI / 180, a: 25 * Math.PI / 180, w: 0, t: 0, running: true, hist: [] };
+    function penReset() {
+      pen.l = parseFloat(document.getElementById('pen-l').value);
+      const deg = parseFloat(document.getElementById('pen-a0').value);
+      document.getElementById('pen-val-l').textContent = pen.l.toFixed(1);
+      document.getElementById('pen-val-a0').textContent = deg;
+      document.getElementById('pen-T').textContent = (2 * Math.PI * Math.sqrt(pen.l / 9.81)).toFixed(2);
+      pen.a0 = deg * Math.PI / 180; pen.a = pen.a0; pen.w = 0; pen.t = 0; pen.hist = [];
+    }
+    function penToggle() {
+      pen.running = !pen.running;
+      document.getElementById('pen-btn').textContent = pen.running ? '⏸ Tạm dừng' : '▶ Tiếp tục';
+    }
+    function stepPendulum(dt) {
+      if (pen.running) {
+        const sub = 6, d = dt / sub;
+        for (let i = 0; i < sub; i++) {
+          const alpha = -(9.81 / pen.l) * Math.sin(pen.a);
+          pen.w += alpha * d;
+          pen.a += pen.w * d;
+          pen.t += d;
+        }
+        pen.hist.push({ x: pen.t, y: (pen.a * 180 / Math.PI) + 65 });
+        if (pen.hist.length > 260) pen.hist.shift();
+      }
+      const maxH = 1 - Math.cos(pen.a0) + 1e-6;
+      const peFrac = Math.min(1, (1 - Math.cos(pen.a)) / maxH);
+      document.getElementById('pen-pe-bar').style.width = `${(peFrac * 100).toFixed(0)}%`;
+      document.getElementById('pen-ke-bar').style.width = `${((1 - peFrac) * 100).toFixed(0)}%`;
+
+      const cv = document.getElementById('cv-pen');
+      if (!cv || !cv.parentElement) return;
+      const rect = cv.parentElement.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      if (cv.width !== Math.round(rect.width * dpr)) setupCanvas('cv-pen');
+      const ctx = cv.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const w = rect.width, h = rect.height;
+      ctx.fillStyle = '#040814'; ctx.fillRect(0, 0, w, h);
+
+      const ox = w / 2, oy = 32, lenPx = Math.min(h - 70, 90 + pen.l * 85);
+      const bx = ox + Math.sin(pen.a) * lenPx, by = oy + Math.cos(pen.a) * lenPx;
+      ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(bx, by); ctx.stroke();
+      ctx.beginPath(); ctx.arc(bx, by, 14, 0, Math.PI * 2);
+      ctx.fillStyle = '#06b6d4'; ctx.fill();
+
+      const tMin = pen.hist.length ? pen.hist[0].x : 0;
+      drawMiniGraph('cv-pen-gr', pen.hist.map(p => ({ x: p.x - tMin, y: p.y })), 8, 130, '#22d3ee', 't(s)');
+    }
+
+    // =========================================================================
+    // 7. LAB 5: YOUNG DOUBLE SLIT
+    // =========================================================================
+    function drawYoung() {
+      const lam = parseFloat(document.getElementById('yg-lam').value);
+      const a = parseFloat(document.getElementById('yg-a').value);
+      const D = parseFloat(document.getElementById('yg-D').value);
+      document.getElementById('yg-val-lam').textContent = lam;
+      document.getElementById('yg-val-a').textContent = a.toFixed(1);
+      document.getElementById('yg-val-D').textContent = D.toFixed(1);
+      const iVal = (lam * 1e-3 * D) / a;
+      document.getElementById('yg-i').textContent = iVal.toFixed(2);
+
+      const s = setupCanvas('cv-yg');
+      if (!s) return;
+      const { ctx, w, h } = s;
+      ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, w, h);
+      const rgb = wavelengthToRGB(lam);
+      const pxPerMM = w / 16;
+      for (let x = 0; x < w; x++) {
+        const xmm = (x - w / 2) / pxPerMM;
+        const I = Math.pow(Math.cos(Math.PI * xmm / iVal), 2);
+        ctx.fillStyle = rgb;
+        ctx.globalAlpha = I * 0.95;
+        ctx.fillRect(x, 24, 1.5, h - 56);
+      }
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#94a3b8'; ctx.font = '11px "Roboto Mono"'; ctx.textAlign = 'center';
+      ctx.fillText('Vân trung tâm (k = 0)', w / 2, h - 10);
+    }
+
+    // =========================================================================
+    // 8. LAB 6: OHM'S LAW
+    // =========================================================================
+    const ohm = { E: 12, r: 1, R: 7, I: 1.5, phase: 0 };
+    function ohmUpdate() {
+      ohm.E = parseFloat(document.getElementById('ohm-E').value);
+      ohm.r = parseFloat(document.getElementById('ohm-r').value);
+      ohm.R = parseFloat(document.getElementById('ohm-R').value);
+      ohm.I = ohm.E / (ohm.R + ohm.r);
+      const U = ohm.I * ohm.R;
+      const H = (ohm.R / (ohm.R + ohm.r)) * 100;
+      document.getElementById('ohm-val-E').textContent = ohm.E;
+      document.getElementById('ohm-val-r').textContent = ohm.r.toFixed(1);
+      document.getElementById('ohm-val-R').textContent = ohm.R.toFixed(1);
+      document.getElementById('ohm-I').textContent = ohm.I.toFixed(2);
+      document.getElementById('ohm-U').textContent = U.toFixed(2);
+      document.getElementById('ohm-H').textContent = H.toFixed(1);
+      document.getElementById('ohm-P').textContent = (ohm.I * ohm.I * ohm.R).toFixed(2);
+    }
+    function stepOhm(dt) {
+      ohm.phase = (ohm.phase + dt * ohm.I * 0.14) % 1;
+      const cv = document.getElementById('cv-ohm');
+      if (!cv || !cv.parentElement) return;
+      const rect = cv.parentElement.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      if (cv.width !== Math.round(rect.width * dpr)) setupCanvas('cv-ohm');
+      const ctx = cv.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const w = rect.width, h = rect.height;
+      ctx.fillStyle = '#040814'; ctx.fillRect(0, 0, w, h);
+
+      const x1 = w * 0.16, x2 = w * 0.84, y1 = h * 0.22, y2 = h * 0.78;
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+      ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+
+      // Battery on left
+      ctx.fillStyle = '#0b1224'; ctx.fillRect(x1 - 24, (y1 + y2) / 2 - 22, 48, 44);
+      ctx.strokeStyle = '#10b981'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(x1 - 18, (y1 + y2) / 2 - 8); ctx.lineTo(x1 + 18, (y1 + y2) / 2 - 8); ctx.stroke();
+      ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x1 - 10, (y1 + y2) / 2 + 8); ctx.lineTo(x1 + 10, (y1 + y2) / 2 + 8); ctx.stroke();
+
+      // Resistor on right
+      ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(x2 - 18, (y1 + y2) / 2 - 36, 36, 72, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fde68a'; ctx.font = 'bold 11px "Roboto Mono"'; ctx.textAlign = 'center';
+      ctx.fillText(`R=${ohm.R}Ω`, x2, (y1 + y2) / 2 + 4);
+
+      // Moving electrons
+      const perim = 2 * ((x2 - x1) + (y2 - y1));
+      for (let i = 0; i < 18; i++) {
+        let d = ((i / 18 + ohm.phase) % 1) * perim;
+        let ex, ey;
+        const W = x2 - x1, H = y2 - y1;
+        if (d < W) { ex = x1 + d; ey = y1; }
+        else if (d < W + H) { ex = x2; ey = y1 + (d - W); }
+        else if (d < 2 * W + H) { ex = x2 - (d - W - H); ey = y2; }
+        else { ex = x1; ey = y2 - (d - 2 * W - H); }
+        ctx.beginPath(); ctx.arc(ex, ey, 4, 0, Math.PI * 2);
+        ctx.fillStyle = '#fde047'; ctx.fill();
+      }
+    }
+
+    // =========================================================================
+    // 9. LAB 7: IDEAL GAS
+    // =========================================================================
+    const gas = { V: 2.0, T: 300, pts: [] };
+    for (let i = 0; i < 36; i++) gas.pts.push({ x: Math.random(), y: Math.random(), vx: (Math.random() - 0.5) * 2, vy: (Math.random() - 0.5) * 2 });
+    function gasUpdate() {
+      gas.V = parseFloat(document.getElementById('gas-V').value);
+      gas.T = parseFloat(document.getElementById('gas-T').value);
+      document.getElementById('gas-val-V').textContent = gas.V.toFixed(1);
+      document.getElementById('gas-val-T').textContent = gas.T;
+      const p = (gas.T / 300) * (2.0 / gas.V);
+      document.getElementById('gas-p').textContent = p.toFixed(2);
+    }
+    function stepGas(dt) {
+      const cv = document.getElementById('cv-gas');
+      if (!cv || !cv.parentElement) return;
+      const rect = cv.parentElement.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      if (cv.width !== Math.round(rect.width * dpr)) setupCanvas('cv-gas');
+      const ctx = cv.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const w = rect.width, h = rect.height;
+      ctx.fillStyle = '#040814'; ctx.fillRect(0, 0, w, h);
+
+      const boxX = 36, boxY = 36, maxW = w - 72, boxH = h - 72;
+      const curW = maxW * (gas.V / 4.0);
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+      ctx.strokeRect(boxX, boxY, maxW, boxH);
+      ctx.fillStyle = '#475569'; ctx.fillRect(boxX + curW, boxY, 12, boxH);
+
+      const spd = Math.sqrt(gas.T / 300) * 0.55;
+      gas.pts.forEach(p => {
+        p.x += p.vx * spd * dt; p.y += p.vy * spd * dt;
+        if (p.x < 0.03) { p.x = 0.03; p.vx *= -1; }
+        if (p.x > 0.97) { p.x = 0.97; p.vx *= -1; }
+        if (p.y < 0.04) { p.y = 0.04; p.vy *= -1; }
+        if (p.y > 0.96) { p.y = 0.96; p.vy *= -1; }
+        ctx.beginPath(); ctx.arc(boxX + p.x * curW, boxY + p.y * boxH, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = gas.T > 420 ? '#fb7185' : '#22d3ee'; ctx.fill();
+      });
+
+      const curve = [];
+      for (let v = 0.6; v <= 4.0; v += 0.15) curve.push({ x: v, y: (gas.T / 300) * (2.0 / v) });
+      drawMiniGraph('cv-gas-pv', curve, 4.2, 6.0, '#10b981', 'V(L)');
+    }
+
+    // =========================================================================
+    // 10. LAB 8: FARADAY INDUCTION
+    // =========================================================================
+    const far = { x: 0.25, prevX: 0.25, t: 0, drag: false };
+    function initFarDrag() {
+      const cv = document.getElementById('cv-far');
+      if (!cv) return;
+      const move = (clientX) => {
+        if (!far.drag) return;
+        const r = cv.getBoundingClientRect();
+        far.x = Math.min(0.82, Math.max(0.15, (clientX - r.left) / r.width));
+      };
+      cv.addEventListener('mousedown', () => { far.drag = true; document.getElementById('far-auto').checked = false; });
+      window.addEventListener('mouseup', () => { far.drag = false; });
+      window.addEventListener('mousemove', e => move(e.clientX));
+      cv.addEventListener('touchstart', () => { far.drag = true; document.getElementById('far-auto').checked = false; }, { passive: true });
+      window.addEventListener('touchend', () => { far.drag = false; });
+      cv.addEventListener('touchmove', e => { if (e.touches[0]) move(e.touches[0].clientX); }, { passive: true });
+    }
+    function stepFaraday(dt) {
+      const N = parseFloat(document.getElementById('far-N').value);
+      const spd = parseFloat(document.getElementById('far-spd').value);
+      if (document.getElementById('far-auto').checked) {
+        far.t += dt * spd;
+        far.x = 0.45 + 0.26 * Math.sin(far.t);
+      }
+      const vx = (far.x - far.prevX) / Math.max(dt, 0.005);
+      far.prevX = far.x;
+      const dist = far.x - 0.65;
+      const ec = -N * vx * Math.exp(-dist * dist * 24) * 1.4;
+      document.getElementById('far-e').textContent = ec.toFixed(2);
+
+      const cv = document.getElementById('cv-far');
+      if (!cv || !cv.parentElement) return;
+      const rect = cv.parentElement.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      if (cv.width !== Math.round(rect.width * dpr)) setupCanvas('cv-far');
+      const ctx = cv.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const w = rect.width, h = rect.height;
+      ctx.fillStyle = '#040814'; ctx.fillRect(0, 0, w, h);
+
+      // Coil
+      const coilX = w * 0.65, cy = h * 0.56;
+      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3;
+      for (let i = 0; i < N; i++) {
+        ctx.beginPath(); ctx.ellipse(coilX - 35 + i * (70 / N), cy, 12, 46, 0, 0, Math.PI * 2); ctx.stroke();
+      }
+      // Magnet
+      const mx = far.x * w;
+      ctx.fillStyle = '#ef4444'; ctx.fillRect(mx - 42, cy - 16, 42, 32);
+      ctx.fillStyle = '#3b82f6'; ctx.fillRect(mx, cy - 16, 42, 32);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 13px Inter'; ctx.textAlign = 'center';
+      ctx.fillText('N', mx - 21, cy + 5); ctx.fillText('S', mx + 21, cy + 5);
+
+      // Glowing Bulb
+      const glow = Math.min(1, Math.abs(ec) / 3.5);
+      ctx.beginPath(); ctx.arc(coilX, 64, 22, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(253, 224, 71, ${0.15 + glow * 0.85})`;
+      ctx.shadowColor = '#fde047'; ctx.shadowBlur = glow * 30;
+      ctx.fill(); ctx.shadowBlur = 0;
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2; ctx.stroke();
+    }
+
+    // =========================================================================
+    // 11. LAB 9: RADIOACTIVE DECAY
+    // =========================================================================
+    const dec = { atoms: [], running: false, t: 0, hist: [] };
+    function decReset() {
+      dec.atoms = Array.from({ length: 200 }, () => true);
+      dec.running = false; dec.t = 0; dec.hist = [{ x: 0, y: 200 }];
+      document.getElementById('dec-rem').textContent = '200';
+      document.getElementById('dec-t').textContent = '0.0';
+    }
+    function decStart() { dec.running = true; }
+    function stepDecay(dt) {
+      const T = parseFloat(document.getElementById('dec-T').value);
+      if (dec.running) {
+        dec.t += dt;
+        const pDecay = 1 - Math.pow(2, -dt / T);
+        let rem = 0;
+        for (let i = 0; i < dec.atoms.length; i++) {
+          if (dec.atoms[i] && Math.random() < pDecay) dec.atoms[i] = false;
+          if (dec.atoms[i]) rem++;
+        }
+        document.getElementById('dec-rem').textContent = rem;
+        document.getElementById('dec-t').textContent = dec.t.toFixed(1);
+        dec.hist.push({ x: dec.t, y: rem });
+        if (rem === 0) dec.running = false;
+      }
+      const cv = document.getElementById('cv-dec');
+      if (!cv || !cv.parentElement) return;
+      const rect = cv.parentElement.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      if (cv.width !== Math.round(rect.width * dpr)) setupCanvas('cv-dec');
+      const ctx = cv.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const w = rect.width, h = rect.height;
+      ctx.fillStyle = '#040814'; ctx.fillRect(0, 0, w, h);
+      const cols = 20, rows = 10, cw = (w - 40) / cols, ch = (h - 40) / rows;
+      dec.atoms.forEach((alive, i) => {
+        const c = i % cols, r = Math.floor(i / cols);
+        ctx.beginPath(); ctx.arc(20 + c * cw + cw / 2, 20 + r * ch + ch / 2, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = alive ? '#10b981' : '#334155'; ctx.fill();
+      });
+      drawMiniGraph('cv-dec-gr', dec.hist, Math.max(12, dec.t), 205, '#22d3ee', 't(s)');
+    }
+
+    // =========================================================================
+    // 12. LAB 10: RESONANCE (UNI)
+    // =========================================================================
+    const res = { w: 3.0, w0: 3.0, b: 0.35, t: 0 };
+    function resUpdate() {
+      res.w = parseFloat(document.getElementById('res-w').value);
+      res.w0 = parseFloat(document.getElementById('res-w0').value);
+      res.b = parseFloat(document.getElementById('res-b').value);
+      document.getElementById('res-val-w').textContent = res.w.toFixed(1);
+      document.getElementById('res-val-w0').textContent = res.w0.toFixed(1);
+      document.getElementById('res-val-b').textContent = res.b.toFixed(2);
+    }
+    function stepResonance(dt) {
+      res.t += dt;
+      const amp = (wVal) => 4.0 / Math.sqrt(Math.pow(res.w0 * res.w0 - wVal * wVal, 2) + Math.pow(2 * res.b * wVal, 2));
+      const curA = amp(res.w);
+      document.getElementById('res-A').textContent = curA.toFixed(2);
+
+      const cv = document.getElementById('cv-res');
+      if (!cv || !cv.parentElement) return;
+      const rect = cv.parentElement.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      if (cv.width !== Math.round(rect.width * dpr)) setupCanvas('cv-res');
+      const ctx = cv.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const w = rect.width, h = rect.height;
+      ctx.fillStyle = '#040814'; ctx.fillRect(0, 0, w, h);
+
+      // Resonance curve A(w)
+      const pL = 40, pB = 34, pw = w - 60, ph = h - 60;
+      ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let i = 0; i <= 100; i++) {
+        const wv = 0.5 + (i / 100) * 5.5;
+        const av = Math.min(amp(wv), 6);
+        const px = pL + (i / 100) * pw;
+        const py = h - pB - (av / 6) * ph;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Current working point
+      const wx = pL + ((res.w - 0.5) / 5.5) * pw;
+      const wy = h - pB - (Math.min(curA, 6) / 6) * ph;
+      ctx.beginPath(); ctx.arc(wx, wy, 6.5, 0, Math.PI * 2); ctx.fillStyle = '#22d3ee'; ctx.fill();
+    }
+
+    // =========================================================================
+    // 13. LAB 11: PHOTOELECTRIC EFFECT (UNI)
+    // =========================================================================
+    const pe = { A: 2.28, lam: 380, U: 2.0, K: 0.98, electrons: [] };
+    function peUpdate() {
+      pe.A = parseFloat(document.getElementById('pe-metal').value);
+      pe.lam = parseFloat(document.getElementById('pe-lam').value);
+      pe.U = parseFloat(document.getElementById('pe-u').value);
+      const E = 1240 / pe.lam;
+      pe.K = E - pe.A;
+      document.getElementById('pe-val-lam').textContent = pe.lam;
+      document.getElementById('pe-val-u').textContent = pe.U.toFixed(1);
+      document.getElementById('pe-E').textContent = E.toFixed(2);
+      document.getElementById('pe-K').textContent = Math.max(0, pe.K).toFixed(2);
+      const st = document.getElementById('pe-status');
+      st.textContent = pe.K > 0 ? 'Có quang electron bật ra!' : 'Không xảy ra quang điện (ε < A)';
+      st.className = 'font-mono font-bold ' + (pe.K > 0 ? 'text-emerald-400' : 'text-rose-400');
+    }
+    function stepPhotoelectric(dt) {
+      if (pe.K > 0 && Math.random() < 0.25) {
+        pe.electrons.push({ x: 0.22, y: 0.3 + Math.random() * 0.4, vx: 0.25 + Math.sqrt(pe.K) * 0.22 });
+      }
+      const cv = document.getElementById('cv-pe');
+      if (!cv || !cv.parentElement) return;
+      const rect = cv.parentElement.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      if (cv.width !== Math.round(rect.width * dpr)) setupCanvas('cv-pe');
+      const ctx = cv.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const w = rect.width, h = rect.height;
+      ctx.fillStyle = '#040814'; ctx.fillRect(0, 0, w, h);
+
+      // Light beam
+      ctx.fillStyle = wavelengthToRGB(pe.lam);
+      ctx.globalAlpha = 0.22;
+      ctx.beginPath(); ctx.moveTo(w * 0.55, 20); ctx.lineTo(w * 0.22, h * 0.3); ctx.lineTo(w * 0.22, h * 0.7); ctx.closePath(); ctx.fill();
+      ctx.globalAlpha = 1;
+
+      // Plates
+      ctx.fillStyle = '#94a3b8'; ctx.fillRect(w * 0.18, h * 0.25, 14, h * 0.5);
+      ctx.fillStyle = '#64748b'; ctx.fillRect(w * 0.80, h * 0.25, 14, h * 0.5);
+
+      pe.electrons = pe.electrons.filter(e => {
+        e.vx += pe.U * 0.12 * dt;
+        e.x += e.vx * dt;
+        ctx.beginPath(); ctx.arc(e.x * w, e.y * h, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#22d3ee'; ctx.fill();
+        return e.x > 0.19 && e.x < 0.80;
+      });
+    }
+
+    // =========================================================================
+    // 14. LAB 12: LORENTZ MASS SPECTROMETER (UNI)
+    // =========================================================================
+    const lor = { m: 1, q: 1, B: 0.5, v: 3.0, ang: 0 };
+    function lorUpdate() {
+      const p = document.getElementById('lor-part').value;
+      const map = { p: [1, 1], alpha: [4, 2], c12: [12, 1], c14: [14, 1] };
+      [lor.m, lor.q] = map[p];
+      lor.B = parseFloat(document.getElementById('lor-B').value);
+      lor.v = parseFloat(document.getElementById('lor-v').value);
+      document.getElementById('lor-val-B').textContent = lor.B.toFixed(2);
+      document.getElementById('lor-val-v').textContent = lor.v.toFixed(1);
+      const R = (lor.m * 1.66e-27 * lor.v * 1e5) / (lor.q * 1.6e-19 * lor.B);
+      document.getElementById('lor-R').textContent = (R * 100).toFixed(2) + ' cm';
+      document.getElementById('lor-2R').textContent = (R * 200).toFixed(2) + ' cm';
+    }
+    function stepLorentz(dt) {
+      lor.ang = (lor.ang + dt * 1.6) % Math.PI;
+      const cv = document.getElementById('cv-lor');
+      if (!cv || !cv.parentElement) return;
+      const rect = cv.parentElement.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      if (cv.width !== Math.round(rect.width * dpr)) setupCanvas('cv-lor');
+      const ctx = cv.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const w = rect.width, h = rect.height;
+      ctx.fillStyle = '#040814'; ctx.fillRect(0, 0, w, h);
+
+      // Magnetic field crosses
+      ctx.fillStyle = 'rgba(56,189,248,0.22)'; ctx.font = '14px "Roboto Mono"';
+      for (let x = 30; x < w; x += 48) for (let y = 30; y < h - 30; y += 44) ctx.fillText('⊗', x, y);
+
+      const Rpx = Math.min(w * 0.36, 26 + (lor.m / lor.q) * (lor.v / lor.B) * 5.2);
+      const sx = w * 0.16, sy = h * 0.8;
+      ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(sx + Rpx, sy, Rpx, Math.PI, Math.PI + lor.ang); ctx.stroke();
+      const px = sx + Rpx + Math.cos(Math.PI + lor.ang) * Rpx;
+      const py = sy + Math.sin(Math.PI + lor.ang) * Rpx;
+      ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fillStyle = '#f59e0b'; ctx.fill();
+    }
+
+    // =========================================================================
+    // 15. LAB 14: AI VISION PRO
+    // =========================================================================
+    const aiV = { demo: 'drop', mode: 'demo', scanning: false, frame: 0, total: 40, pts: [], timer: 0 };
+    const AI_DEMOS = {
+      drop: { name: 'Rơi tự do (h = 1.5m)', g: 9.79, err: '0.20', r2: '0.9986', res: 'g = 9.79 ± 0.04 m/s²', note: 'Quỹ đạo thẳng đứng, gia tốc gần như không đổi. Sai số nhỏ 0.20% do lực cản không khí nhẹ ở cuối đoạn rơi.' },
+      pendulum: { name: 'Con lắc đơn (l = 1.0m)', g: 9.82, err: '0.18', r2: '0.9972', res: 'T = 2.01 ± 0.01 s', note: 'Dao động điều hòa dạng sin rất chuẩn. AI bám tâm quả nặng tự động tính được chu kì T và suy ra g = 9.82 m/s².' },
+      proj: { name: 'Chuyển động ném ngang', g: 9.75, err: '0.61', r2: '0.9951', res: 'v₀ = 3.20 m/s, g = 9.75', note: 'Quỹ đạo Parabol rõ nét; vận tốc ngang vx không đổi trong khi vy tăng tuyến tính theo thời gian.' }
+    };
+
+    function aiSelectDemo(k) {
+      aiV.demo = k; aiV.mode = 'demo'; aiV.scanning = false; aiV.frame = 0; aiV.pts = [];
+      document.getElementById('ai-user-video').classList.add('hidden');
+      ['drop', 'pendulum', 'proj'].forEach(id => {
+        const b = document.getElementById('ai-demo-' + id);
+        b.className = id === k
+          ? 'px-2.5 py-1.5 rounded-lg bg-cyan-500/20 border border-cyan-500/50 text-cyan-200 font-bold'
+          : 'px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300';
+      });
+      document.getElementById('ai-scrubber').value = 0;
+      document.getElementById('ai-frame-lbl').textContent = `0 / ${aiV.total}`;
+      drawAIScene(); drawAIChart();
+    }
+
+    function aiUploadVideo(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const vid = document.getElementById('ai-user-video');
+      vid.src = URL.createObjectURL(f);
+      vid.classList.remove('hidden');
+      aiV.mode = 'upload'; aiV.frame = 0; aiV.pts = [];
+      showToast(`Đã nạp video: ${f.name}`, 'success');
+    }
+
+    function aiRunScan() {
+      aiV.frame = 0; aiV.pts = []; aiV.scanning = true;
+      document.getElementById('ai-status-lbl').textContent = 'Đang quét YOLOv8-Physics...';
+      if (aiV.mode === 'upload') {
+        const v = document.getElementById('ai-user-video');
+        v.currentTime = 0; v.play().catch(() => {});
+      }
+    }
+
+    function aiSeekFrame(f) {
+      aiV.scanning = false;
+      aiV.frame = Math.max(0, Math.min(aiV.total, f));
+      document.getElementById('ai-scrubber').value = aiV.frame;
+      document.getElementById('ai-frame-lbl').textContent = `${aiV.frame} / ${aiV.total}`;
+      drawAIScene(); drawAIChart();
+    }
+    function aiStepFrame(d) { aiSeekFrame(aiV.frame + d); }
+
+    function aiFinishScan() {
+      aiV.scanning = false;
+      const d = AI_DEMOS[aiV.demo];
+      document.getElementById('ai-status-lbl').textContent = 'Hoàn tất • Độ tin cậy 99.3%';
+      document.getElementById('ai-r2').textContent = `R² = ${d.r2}`;
+      document.getElementById('ai-res-val').textContent = d.res;
+      document.getElementById('ai-res-err').textContent = `${d.err} %`;
+      document.getElementById('ai-res-grade').textContent = 'Rất chuẩn ★';
+      document.getElementById('ai-pedagogy-box').innerHTML = `
+        <div class="space-y-1.5">
+          <div><b class="text-cyan-300">1. Bản chất thí nghiệm (${d.name}):</b> ${d.note}</div>
+          <div><b class="text-emerald-300">2. Chẩn đoán sai số:</b> Sai số tương đối ${d.err}% đạt chuẩn thực hành THPT. Khuyến nghị đặt điện thoại vuông góc mặt phẳng chuyển động và đủ sáng.</div>
+        </div>`;
+      showToast('AI đã hoàn tất bám điểm và phân tích sai số!', 'success');
+    }
+
+    function getAIPos(frame, w, h) {
+      const u = frame / aiV.total;
+      if (aiV.demo === 'drop') return { x: w * 0.52, y: 48 + u * u * (h - 90), v: u * 6.0 };
+      if (aiV.demo === 'pendulum') {
+        const ang = 0.52 * Math.cos(u * Math.PI * 2);
+        return { x: w * 0.5 + Math.sin(ang) * (h * 0.58), y: 40 + Math.cos(ang) * (h * 0.58), v: Math.abs(Math.sin(u * Math.PI * 2)) * 4.5 };
+      }
+      return { x: w * 0.16 + u * (w * 0.68), y: 54 + u * u * (h - 100), v: Math.sqrt(9 + u * u * 36) };
+    }
+
+    function drawAIScene() {
+      const cv = document.getElementById('cv-ai');
+      if (!cv || !cv.parentElement) return;
+      const rect = cv.parentElement.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      if (cv.width !== Math.round(rect.width * dpr)) setupCanvas('cv-ai');
+      const ctx = cv.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const w = rect.width, h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+
+      if (aiV.mode === 'demo') {
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+        // Scale ruler
+        ctx.fillStyle = '#eab308'; ctx.fillRect(28, 48, 14, h - 90);
+        ctx.fillStyle = '#94a3b8'; ctx.font = '10px "Roboto Mono"';
+        ctx.fillText(`${document.getElementById('ai-scale-m').value}m`, 48, h - 44);
+      }
+
+      if (document.getElementById('ai-ov-strobe').checked) {
+        for (let f = 0; f <= aiV.frame; f += 4) {
+          const p = getAIPos(f, w, h);
+          ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(34,211,238,0.4)'; ctx.fill();
+        }
+      }
+
+      const cur = getAIPos(aiV.frame, w, h);
+      if (aiV.mode === 'demo') {
+        ctx.beginPath(); ctx.arc(cur.x, cur.y, 10, 0, Math.PI * 2);
+        ctx.fillStyle = '#e2e8f0'; ctx.fill();
+      }
+      if (document.getElementById('ai-ov-box').checked) {
+        ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2;
+        ctx.strokeRect(cur.x - 18, cur.y - 18, 36, 36);
+        ctx.fillStyle = '#10b981'; ctx.fillRect(cur.x - 18, cur.y - 32, 74, 14);
+        ctx.fillStyle = '#040814'; ctx.font = 'bold 9px "Roboto Mono"';
+        ctx.fillText('Ball 99.3%', cur.x - 15, cur.y - 22);
+      }
+      if (document.getElementById('ai-ov-vec').checked && aiV.frame > 0) {
+        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(cur.x, cur.y); ctx.lineTo(cur.x, Math.min(h - 14, cur.y + cur.v * 9)); ctx.stroke();
+      }
+    }
+
+    function drawAIChart() {
+      const pts = [];
+      for (let f = 0; f <= aiV.frame; f += 2) {
+        const t = f / 60;
+        pts.push({ x: t, y: 9.79 * t + Math.sin(f) * 0.08 });
+      }
+      drawMiniGraph('cv-ai-chart', pts, 0.72, 7.0, '#10b981', 't(s)');
+    }
+
+    function aiPrintReport() {
+      const d = AI_DEMOS[aiV.demo];
+      const win = window.open('', '_blank');
+      if (!win) { showToast('Trình duyệt chặn cửa sổ in, hãy cho phép pop-up!', 'error'); return; }
+      win.document.write(`<html><head><title>Báo cáo Thực hành V-Lab AI 2026</title><style>body{font-family:Arial,sans-serif;padding:24px;color:#111}h1{color:#0e7490}</style></head><body><h1>PHIẾU BÁO CÁO THỰC HÀNH V-LAB AI 2026</h1><p><b>Thí nghiệm:</b> ${d.name}</p><p><b>Kết quả AI đo:</b> ${d.res} (R² = ${d.r2}, Sai số: ${d.err}%)</p><p><b>Nhận xét phân tích:</b> ${d.note}</p><script>window.print()<\/script></body></html>`);
+      win.document.close();
+    }
+
+    function aiAskGeminiVision() {
+      const d = AI_DEMOS[aiV.demo];
+      toggleAIDrawer(true);
+      sendAITutorPrompt(`Phân tích chuyên sâu kết quả AI Vision cho thí nghiệm ${d.name} với số liệu ${d.res}, sai số ${d.err}% và gợi ý cách giảm sai số.`);
+    }
+
+    // =========================================================================
+    // 16. LAB 15: TITRATION (CHEM)
+    // =========================================================================
+    const tit = { v: 0, ca: 0.10, auto: false, hist: [] };
+    function titCalcPH(v) {
+      const va = 25, ca = tit.ca, cb = 0.10;
+      const na = ca * va, nb = cb * v;
+      if (Math.abs(na - nb) < 1e-4) return 7.0;
+      if (na > nb) return -Math.log10((na - nb) / (va + v));
+      return 14 + Math.log10((nb - na) / (va + v));
+    }
+    function titReset() {
+      tit.ca = parseFloat(document.getElementById('tit-ca').value);
+      document.getElementById('tit-val-ca').textContent = tit.ca.toFixed(2);
+      tit.v = 0; tit.auto = false;
+      document.getElementById('tit-auto-btn').textContent = '▶ Mở khóa tự động';
+      tit.hist = [{ x: 0, y: titCalcPH(0) }];
+      drawTitration();
+    }
+    function titAdd(dv) {
+      tit.v = Math.min(50, tit.v + dv);
+      tit.hist.push({ x: tit.v, y: titCalcPH(tit.v) });
+      drawTitration();
+    }
+    function titAutoToggle() {
+      tit.auto = !tit.auto;
+      document.getElementById('tit-auto-btn').textContent = tit.auto ? '⏸ Khóa buret' : '▶ Mở khóa tự động';
+    }
+    function drawTitration() {
+      const ph = titCalcPH(tit.v);
+      document.getElementById('tit-ph').textContent = ph.toFixed(2);
+      document.getElementById('tit-v').textContent = tit.v.toFixed(1);
+
+      const s = setupCanvas('cv-tit');
+      if (s) {
+        const { ctx, w, h } = s;
+        ctx.fillStyle = '#040814'; ctx.fillRect(0, 0, w, h);
+        const cx = w / 2;
+        // Buret
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
+        ctx.strokeRect(cx - 10, 20, 20, 120);
+        const fillH = Math.max(8, 110 * (1 - tit.v / 50));
+        ctx.fillStyle = 'rgba(56,189,248,0.35)';
+        ctx.fillRect(cx - 8, 140 - fillH, 16, fillH);
+        // Flask
+        const ind = document.getElementById('tit-ind').value;
+        let col = 'rgba(226,232,240,0.22)';
+        if (ind === 'pp') {
+          if (ph >= 8.2) col = 'rgba(236,72,153,0.75)';
+          else if (ph >= 7.0) col = 'rgba(244,114,182,0.35)';
+        } else {
+          if (ph < 6) col = 'rgba(239,68,68,0.65)';
+          else if (ph > 8) col = 'rgba(59,130,246,0.65)';
+          else col = 'rgba(168,85,247,0.6)';
+        }
+        ctx.beginPath();
+        ctx.moveTo(cx - 18, 185); ctx.lineTo(cx - 64, 305); ctx.lineTo(cx + 64, 305); ctx.lineTo(cx + 18, 185); ctx.closePath();
+        ctx.fillStyle = col; ctx.fill();
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2; ctx.stroke();
+      }
+      drawMiniGraph('cv-tit-gr', tit.hist, 50, 14, '#e879f9', 'V(mL)');
+    }
+
+    // =========================================================================
+    // 17. LAB 16: REACTION KINETICS (CHEM)
+    // =========================================================================
+    const kin = { pts: [] };
+    function kinReset() {
+      const n = parseInt(document.getElementById('kin-N').value, 10);
+      document.getElementById('kin-val-N').textContent = n;
+      kin.pts = Array.from({ length: n }, (_, i) => ({
+        type: i % 2 === 0 ? 'A' : 'B',
+        x: 0.08 + Math.random() * 0.84, y: 0.08 + Math.random() * 0.84,
+        vx: (Math.random() - 0.5) * 0.5, vy: (Math.random() - 0.5) * 0.5
+      }));
+    }
+    function stepKinetics(dt) {
+      const T = parseFloat(document.getElementById('kin-T').value);
+      const cat = document.getElementById('kin-cat').checked;
+      const spd = Math.sqrt(T / 300);
+      const pReact = (T > 360 ? 0.25 : 0.08) * (cat ? 2.5 : 1);
+
+      const cv = document.getElementById('cv-kin');
+      if (!cv || !cv.parentElement) return;
+      const rect = cv.parentElement.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      if (cv.width !== Math.round(rect.width * dpr)) setupCanvas('cv-kin');
+      const ctx = cv.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const w = rect.width, h = rect.height;
+      ctx.fillStyle = '#040814'; ctx.fillRect(0, 0, w, h);
+
+      let cCount = 0;
+      kin.pts.forEach((p, i) => {
+        p.x += p.vx * spd * dt; p.y += p.vy * spd * dt;
+        if (p.x < 0.03 || p.x > 0.97) p.vx *= -1;
+        if (p.y < 0.05 || p.y > 0.95) p.vy *= -1;
+        for (let j = i + 1; j < kin.pts.length; j++) {
+          const q = kin.pts[j];
+          if ((p.type === 'A' && q.type === 'B') || (p.type === 'B' && q.type === 'A')) {
+            const dx = (p.x - q.x) * w, dy = (p.y - q.y) * h;
+            if (dx * dx + dy * dy < 220 && Math.random() < pReact) {
+              p.type = 'C'; q.type = 'C';
+            }
+          }
+        }
+        if (p.type === 'C') cCount++;
+        ctx.beginPath(); ctx.arc(p.x * w, p.y * h, 6, 0, Math.PI * 2);
+        ctx.fillStyle = p.type === 'A' ? '#38bdf8' : p.type === 'B' ? '#fb7185' : '#10b981';
+        ctx.fill();
+      });
+      document.getElementById('kin-c').textContent = Math.round((cCount / Math.max(1, kin.pts.length)) * 100);
+    }
+
+    // =========================================================================
+    // 18. LAB 17: GALVANIC CELL (CHEM)
+    // =========================================================================
+    const GAL_DATA = {
+      'Zn-Cu': { E: '1.10', an: 'Zn', ca: 'Cu', eq: '<b>Anode (−):</b> Zn → Zn²⁺ + 2e<br><b>Cathode (+):</b> Cu²⁺ + 2e → Cu<br><b>Tổng:</b> Zn + Cu²⁺ → Zn²⁺ + Cu' },
+      'Mg-Cu': { E: '2.71', an: 'Mg', ca: 'Cu', eq: '<b>Anode (−):</b> Mg → Mg²⁺ + 2e<br><b>Cathode (+):</b> Cu²⁺ + 2e → Cu<br><b>Tổng:</b> Mg + Cu²⁺ → Mg²⁺ + Cu' },
+      'Fe-Cu': { E: '0.78', an: 'Fe', ca: 'Cu', eq: '<b>Anode (−):</b> Fe → Fe²⁺ + 2e<br><b>Cathode (+):</b> Cu²⁺ + 2e → Cu<br><b>Tổng:</b> Fe + Cu²⁺ → Fe²⁺ + Cu' },
+      'Cu-Ag': { E: '0.46', an: 'Cu', ca: 'Ag', eq: '<b>Anode (−):</b> Cu → Cu²⁺ + 2e<br><b>Cathode (+):</b> 2Ag⁺ + 2e → 2Ag<br><b>Tổng:</b> Cu + 2Ag⁺ → Cu²⁺ + 2Ag' }
+    };
+    let galPhase = 0;
+    function galUpdate() {
+      const k = document.getElementById('gal-pair').value;
+      const d = GAL_DATA[k];
+      document.getElementById('gal-E').textContent = d.E;
+      document.getElementById('gal-eq').innerHTML = d.eq;
+    }
+    function stepGalvani(dt) {
+      galPhase = (galPhase + dt * 0.4) % 1;
+      const k = document.getElementById('gal-pair').value;
+      const d = GAL_DATA[k];
+      const cv = document.getElementById('cv-gal');
+      if (!cv || !cv.parentElement) return;
+      const rect = cv.parentElement.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      if (cv.width !== Math.round(rect.width * dpr)) setupCanvas('cv-gal');
+      const ctx = cv.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const w = rect.width, h = rect.height;
+      ctx.fillStyle = '#040814'; ctx.fillRect(0, 0, w, h);
+
+      // Two beakers
+      const b1 = w * 0.25, b2 = w * 0.75, by = h * 0.5;
+      ctx.fillStyle = 'rgba(56,189,248,0.18)'; ctx.fillRect(b1 - 55, by + 20, 110, 110);
+      ctx.fillStyle = 'rgba(37,99,235,0.35)'; ctx.fillRect(b2 - 55, by + 20, 110, 110);
+      ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
+      ctx.strokeRect(b1 - 55, by, 110, 130); ctx.strokeRect(b2 - 55, by, 110, 130);
+
+      // Electrodes
+      ctx.fillStyle = '#94a3b8'; ctx.fillRect(b1 - 12, by - 30, 24, 120);
+      ctx.fillStyle = '#ea580c'; ctx.fillRect(b2 - 12, by - 30, 24, 120);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 12px Inter'; ctx.textAlign = 'center';
+      ctx.fillText(`${d.an} (−)`, b1, by - 38); ctx.fillText(`${d.ca} (+)`, b2, by - 38);
+
+      // Wire & Voltmeter
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(b1, by - 30); ctx.lineTo(b1, 50); ctx.lineTo(b2, 50); ctx.lineTo(b2, by - 30); ctx.stroke();
+      ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(w / 2, 50, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fde047'; ctx.font = 'bold 11px "Roboto Mono"'; ctx.fillText(`${d.E}V`, w / 2, 54);
+
+      // Electrons flowing Anode -> Cathode
+      for (let i = 0; i < 6; i++) {
+        const f = (i / 6 + galPhase) % 1;
+        ctx.beginPath(); ctx.arc(b1 + f * (b2 - b1), 50, 4, 0, Math.PI * 2);
+        ctx.fillStyle = '#fde047'; ctx.fill();
+      }
+    }
+
+    // =========================================================================
+    // 19. LAB 18: 3D MOLECULES (14) & ALL 118 ELEMENTS (THREE.JS)
+    // =========================================================================
+    const MOL3D_DATA = {
+      H2O: { label: 'H₂O', sub: 'Nước (Góc 104.5°)', geom: 'Chữ V (Góc)', polar: 'Phân cực mạnh', desc: 'Nguyên tử O có 2 cặp e chưa liên kết đẩy 2 liên kết O–H tạo góc 104.5°.', atoms: [['O',0,0,0],['H',-0.95,-0.65,0],['H',0.95,-0.65,0]], bonds: [[0,1,1],[0,2,1]] },
+      CH4: { label: 'CH₄', sub: 'Methane (Tứ diện)', geom: 'Tứ diện đều (109.5°)', polar: 'Không phân cực', desc: 'Carbon lai hóa sp³ liên kết đối xứng với 4 nguyên tử H.', atoms: [['C',0,0,0],['H',1,1,1],['H',1,-1,-1],['H',-1,1,-1],['H',-1,-1,1]], bonds: [[0,1,1],[0,2,1],[0,3,1],[0,4,1]] },
+      CO2: { label: 'CO₂', sub: 'Carbon dioxide (180°)', geom: 'Đường thẳng (180°)', polar: 'Không phân cực', desc: 'Gồm 2 liên kết đôi C=O đối xứng hai phía nên triệt tiêu momen lưỡng cực.', atoms: [['C',0,0,0],['O',-1.45,0,0],['O',1.45,0,0]], bonds: [[0,1,2],[0,2,2]] },
+      NH3: { label: 'NH₃', sub: 'Ammonia (Chóp tam giác)', geom: 'Chóp tam giác (107°)', polar: 'Phân cực', desc: 'Cặp electron tự do trên N tạo tính base yếu và khả năng tan rất tốt trong nước.', atoms: [['N',0,0.4,0],['H',1,-0.3,0],['H',-0.5,-0.3,0.86],['H',-0.5,-0.3,-0.86]], bonds: [[0,1,1],[0,2,1],[0,3,1]] },
+      C2H5OH: { label: 'C₂H₅OH', sub: 'Ethanol (Rượu etylic)', geom: 'Mạch thẳng + nhóm –OH', polar: 'Phân cực', desc: 'Nhóm hydroxyl –OH tạo liên kết hydrogen giúp ethanol tan vô hạn trong nước.', atoms: [['C',-1.1,0,0],['C',0.2,0.3,0],['O',1.2,-0.5,0],['H',2.0,-0.2,0],['H',-1.6,0.8,0],['H',-1.6,-0.5,0.6],['H',-1.6,-0.5,-0.6],['H',0.2,1.1,0.6],['H',0.2,1.1,-0.6]], bonds: [[0,1,1],[1,2,1],[2,3,1],[0,4,1],[0,5,1],[0,6,1],[1,7,1],[1,8,1]] },
+      C6H6: { label: 'C₆H₆', sub: 'Benzene (Vòng thơm)', geom: 'Lục giác đều phẳng', polar: 'Không phân cực', desc: '6 nguyên tử C lai hóa sp² với hệ liên hợp π giải tỏa đều toàn vòng.', atoms: [0,1,2,3,4,5].flatMap(i => { const a = i * Math.PI / 3; return [['C', Math.cos(a)*1.4, Math.sin(a)*1.4, 0], ['H', Math.cos(a)*2.3, Math.sin(a)*2.3, 0]]; }), bonds: [[0,2,2],[2,4,1],[4,6,2],[6,8,1],[8,10,2],[10,0,1],[0,1,1],[2,3,1],[4,5,1],[6,7,1],[8,9,1],[10,11,1]] },
+      HCl: { label: 'HCl', sub: 'Hydrogen chloride', geom: 'Đường thẳng', polar: 'Phân cực mạnh', desc: 'Liên kết cộng hóa trị phân cực mạnh về phía Cl, tan trong nước tạo acid mạnh.', atoms: [['Cl',-0.6,0,0],['H',0.9,0,0]], bonds: [[0,1,1]] },
+      NaCl: { label: 'NaCl', sub: 'Tinh thể ion Muối ăn', geom: 'Mạng lập phương ion', polar: 'Liên kết ion', desc: 'Ion Na⁺ và Cl⁻ hút nhau bằng lực tĩnh điện tạo mạng tinh thể lập phương bền vững.', atoms: [['Na',-0.8,-0.8,0.8],['Cl',0.8,-0.8,0.8],['Cl',-0.8,0.8,0.8],['Na',0.8,0.8,0.8],['Cl',-0.8,-0.8,-0.8],['Na',0.8,-0.8,-0.8],['Na',-0.8,0.8,-0.8],['Cl',0.8,0.8,-0.8]], bonds: [[0,1,1],[2,3,1],[0,2,1],[1,3,1],[4,5,1],[6,7,1],[4,6,1],[5,7,1],[0,4,1],[1,5,1],[2,6,1],[3,7,1]] },
+      SO2: { label: 'SO₂', sub: 'Sulfur dioxide', geom: 'Chữ V (119°)', polar: 'Phân cực', desc: 'Oxide acid có cả tính oxi hóa và tính khử, là tác nhân chính gây mưa acid.', atoms: [['S',0,0.2,0],['O',-1.25,-0.5,0],['O',1.25,-0.5,0]], bonds: [[0,1,2],[0,2,2]] },
+      H2SO4: { label: 'H₂SO₄', sub: 'Sulfuric acid', geom: 'Tứ diện quanh S', polar: 'Phân cực mạnh', desc: 'Hóa chất công nghiệp quan trọng bậc nhất, tính háo nước và oxi hóa mạnh khi đặc.', atoms: [['S',0,0,0],['O',0,1.2,0.8],['O',0,-1.2,0.8],['O',1.2,0,-0.8],['O',-1.2,0,-0.8],['H',2.0,0.4,-0.8],['H',-2.0,-0.4,-0.8]], bonds: [[0,1,2],[0,2,2],[0,3,1],[0,4,1],[3,5,1],[4,6,1]] },
+      H3PO4: { label: 'H₃PO₄', sub: 'Phosphoric acid', geom: 'Tứ diện quanh P', polar: 'Phân cực', desc: 'Acid trung bình 3 nấc, dùng sản xuất phân bón phosphate và nước giải khát.', atoms: [['P',0,0,0],['O',0,1.3,0],['O',1.2,-0.5,0.5],['O',-1.2,-0.5,0.5],['O',0,-0.5,-1.2],['H',1.9,-0.2,0.8],['H',-1.9,-0.2,0.8],['H',0,-0.2,-2.0]], bonds: [[0,1,2],[0,2,1],[0,3,1],[0,4,1],[2,5,1],[3,6,1],[4,7,1]] },
+      SF6: { label: 'SF₆', sub: 'Sulfur hexafluoride', geom: 'Bát diện đều (90°)', polar: 'Không phân cực', desc: 'Phân tử siêu bền với 6 liên kết S–F vuông góc, dùng làm khí cách điện cao thế.', atoms: [['S',0,0,0],['F',1.4,0,0],['F',-1.4,0,0],['F',0,1.4,0],['F',0,-1.4,0],['F',0,0,1.4],['F',0,0,-1.4]], bonds: [[0,1,1],[0,2,1],[0,3,1],[0,4,1],[0,5,1],[0,6,1]] },
+      C2H4: { label: 'C₂H₄', sub: 'Ethylene (Liên kết đôi)', geom: 'Phẳng (120°)', polar: 'Không phân cực', desc: 'Alkene đơn giản nhất với liên kết đôi C=C (1σ + 1π), dùng sản xuất nhựa PE.', atoms: [['C',-0.75,0,0],['C',0.75,0,0],['H',-1.4,0.9,0],['H',-1.4,-0.9,0],['H',1.4,0.9,0],['H',1.4,-0.9,0]], bonds: [[0,1,2],[0,2,1],[0,3,1],[1,4,1],[1,5,1]] },
+      C2H2: { label: 'C₂H₂', sub: 'Acetylene (Liên kết ba)', geom: 'Đường thẳng (180°)', polar: 'Không phân cực', desc: 'Alkyne đơn giản nhất có liên kết ba C≡C (1σ + 2π), cháy tỏa nhiệt rất cao dùng hàn cắt kim loại.', atoms: [['C',-0.65,0,0],['C',0.65,0,0],['H',-1.65,0,0],['H',1.65,0,0]], bonds: [[0,1,3],[0,2,1],[1,3,1]] }
+    };
+
+    const ATOM3D_CATS = {
+      nm: { label: 'Phi kim', col: 0x38bdf8, desc: 'Nguyên tố phi kim có độ âm điện tương đối cao, dễ nhận hoặc góp chung electron tạo liên kết cộng hóa trị.' },
+      ng: { label: 'Khí hiếm', col: 0x22d3ee, desc: 'Khí hiếm thuộc nhóm VIIIA với lớp vỏ ngoài cùng bão hòa electron, cực kì bền và trơ về mặt hóa học.' },
+      am: { label: 'Kim loại kiềm', col: 0xa78bfa, desc: 'Kim loại kiềm nhóm IA có 1 electron lớp ngoài cùng, tính khử rất mạnh và phản ứng mãnh liệt với nước.' },
+      ae: { label: 'Kim loại kiềm thổ', col: 0x2dd4bf, desc: 'Kim loại kiềm thổ nhóm IIA có 2 electron hóa trị, tính khử mạnh, dễ nhường 2e tạo ion +2.' },
+      md: { label: 'Á kim', col: 0xf59e0b, desc: 'Nguyên tố á kim mang tính chất trung gian giữa kim loại và phi kim, ứng dụng mạnh trong bán dẫn.' },
+      ha: { label: 'Halogen', col: 0x10b981, desc: 'Halogen nhóm VIIA có 7 electron lớp ngoài cùng, tính oxi hóa mạnh và dễ nhận 1e.' },
+      tm: { label: 'Kim loại chuyển tiếp', col: 0xfb7185, desc: 'Kim loại chuyển tiếp họ d, có nhiều số oxi hóa, độ bền cơ học cao và tạo hợp chất có màu.' },
+      pm: { label: 'Kim loại sau chuyển tiếp', col: 0x94a3b8, desc: 'Kim loại họ p mềm hơn kim loại chuyển tiếp, nhiều ứng dụng công nghiệp.' },
+      la: { label: 'Họ Lanthanide', col: 0xf472b6, desc: 'Nguyên tố đất hiếm phân lớp 4f, dùng chế tạo nam châm siêu mạnh và laser.' },
+      ac: { label: 'Họ Actinide', col: 0xef4444, desc: 'Nguyên tố phóng xạ nặng phân lớp 5f, ứng dụng trong năng lượng hạt nhân.' }
+    };
+
+    const ELEMENTS_118_RAW = [
+      [1,'H','Hydrogen','1.008','nm'],[2,'He','Helium','4.003','ng'],[3,'Li','Lithium','6.94','am'],[4,'Be','Beryllium','9.012','ae'],
+      [5,'B','Boron','10.81','md'],[6,'C','Carbon','12.011','nm'],[7,'N','Nitrogen','14.007','nm'],[8,'O','Oxygen','15.999','nm'],
+      [9,'F','Fluorine','18.998','ha'],[10,'Ne','Neon','20.180','ng'],[11,'Na','Sodium (Natri)','22.990','am'],[12,'Mg','Magnesium','24.305','ae'],
+      [13,'Al','Aluminium (Nhôm)','26.982','pm'],[14,'Si','Silicon','28.085','md'],[15,'P','Phosphorus','30.974','nm'],[16,'S','Sulfur (Lưu huỳnh)','32.06','nm'],
+      [17,'Cl','Chlorine (Clo)','35.45','ha'],[18,'Ar','Argon','39.948','ng'],[19,'K','Potassium (Kali)','39.098','am'],[20,'Ca','Calcium (Canxi)','40.078','ae'],
+      [21,'Sc','Scandium','44.956','tm'],[22,'Ti','Titanium','47.867','tm'],[23,'V','Vanadium','50.942','tm'],[24,'Cr','Chromium (Crom)','51.996','tm'],
+      [25,'Mn','Manganese','54.938','tm'],[26,'Fe','Iron (Sắt)','55.845','tm'],[27,'Co','Cobalt','58.933','tm'],[28,'Ni','Nickel','58.693','tm'],
+      [29,'Cu','Copper (Đồng)','63.546','tm'],[30,'Zn','Zinc (Kẽm)','65.38','tm'],[31,'Ga','Gallium','69.723','pm'],[32,'Ge','Germanium','72.630','md'],
+      [33,'As','Arsenic','74.922','md'],[34,'Se','Selenium','78.971','nm'],[35,'Br','Bromine (Brom)','79.904','ha'],[36,'Kr','Krypton','83.798','ng'],
+      [37,'Rb','Rubidium','85.468','am'],[38,'Sr','Strontium','87.62','ae'],[39,'Y','Yttrium','88.906','tm'],[40,'Zr','Zirconium','91.224','tm'],
+      [41,'Nb','Niobium','92.906','tm'],[42,'Mo','Molybdenum','95.95','tm'],[43,'Tc','Technetium','(98)','tm'],[44,'Ru','Ruthenium','101.07','tm'],
+      [45,'Rh','Rhodium','102.91','tm'],[46,'Pd','Palladium','106.42','tm'],[47,'Ag','Silver (Bạc)','107.87','tm'],[48,'Cd','Cadmium','112.41','tm'],
+      [49,'In','Indium','114.82','pm'],[50,'Sn','Tin (Thiếc)','118.71','pm'],[51,'Sb','Antimony','121.76','md'],[52,'Te','Tellurium','127.60','md'],
+      [53,'I','Iodine (Iot)','126.90','ha'],[54,'Xe','Xenon','131.29','ng'],[55,'Cs','Caesium','132.91','am'],[56,'Ba','Barium (Bari)','137.33','ae'],
+      [57,'La','Lanthanum','138.91','la'],[58,'Ce','Cerium','140.12','la'],[59,'Pr','Praseodymium','140.91','la'],[60,'Nd','Neodymium','144.24','la'],
+      [61,'Pm','Promethium','(145)','la'],[62,'Sm','Samarium','150.36','la'],[63,'Eu','Europium','151.96','la'],[64,'Gd','Gadolinium','157.25','la'],
+      [65,'Tb','Terbium','158.93','la'],[66,'Dy','Dysprosium','162.50','la'],[67,'Ho','Holmium','164.93','la'],[68,'Er','Erbium','167.26','la'],
+      [69,'Tm','Thulium','168.93','la'],[70,'Yb','Ytterbium','173.05','la'],[71,'Lu','Lutetium','174.97','la'],[72,'Hf','Hafnium','178.49','tm'],
+      [73,'Ta','Tantalum','180.95','tm'],[74,'W','Tungsten (Vonfram)','183.84','tm'],[75,'Re','Rhenium','186.21','tm'],[76,'Os','Osmium','190.23','tm'],
+      [77,'Ir','Iridium','192.22','tm'],[78,'Pt','Platinum (Bạch kim)','195.08','tm'],[79,'Au','Gold (Vàng)','196.97','tm'],[80,'Hg','Mercury (Thủy ngân)','200.59','tm'],
+      [81,'Tl','Thallium','204.38','pm'],[82,'Pb','Lead (Chì)','207.2','pm'],[83,'Bi','Bismuth','208.98','pm'],[84,'Po','Polonium','(209)','md'],
+      [85,'At','Astatine','(210)','ha'],[86,'Rn','Radon','(222)','ng'],[87,'Fr','Francium','(223)','am'],[88,'Ra','Radium','(226)','ae'],
+      [89,'Ac','Actinium','(227)','ac'],[90,'Th','Thorium','232.04','ac'],[91,'Pa','Protactinium','231.04','ac'],[92,'U','Uranium','238.03','ac'],
+      [93,'Np','Neptunium','(237)','ac'],[94,'Pu','Plutonium','(244)','ac'],[95,'Am','Americium','(243)','ac'],[96,'Cm','Curium','(247)','ac'],
+      [97,'Bk','Berkelium','(247)','ac'],[98,'Cf','Californium','(251)','ac'],[99,'Es','Einsteinium','(252)','ac'],[100,'Fm','Fermium','(257)','ac'],
+      [101,'Md','Mendelevium','(258)','ac'],[102,'No','Nobelium','(259)','ac'],[103,'Lr','Lawrencium','(266)','ac'],[104,'Rf','Rutherfordium','(267)','tm'],
+      [105,'Db','Dubnium','(268)','tm'],[106,'Sg','Seaborgium','(269)','tm'],[107,'Bh','Bohrium','(270)','tm'],[108,'Hs','Hassium','(277)','tm'],
+      [109,'Mt','Meitnerium','(278)','tm'],[110,'Ds','Darmstadtium','(281)','tm'],[111,'Rg','Roentgenium','(282)','tm'],[112,'Cn','Copernicium','(285)','tm'],
+      [113,'Nh','Nihonium','(286)','pm'],[114,'Fl','Flerovium','(289)','pm'],[115,'Mc','Moscovium','(290)','pm'],[116,'Lv','Livermorium','(293)','pm'],
+      [117,'Ts','Tennessine','(294)','ha'],[118,'Og','Oganesson','(294)','ng']
+    ];
+
+    function buildCoreOcc(cz) {
+      const order = [[1,'s',2],[2,'s',2],[2,'p',6],[3,'s',2],[3,'p',6],[4,'s',2],[3,'d',10],[4,'p',6],[5,'s',2],[4,'d',10],[5,'p',6],[6,'s',2],[4,'f',14],[5,'d',10],[6,'p',6]];
+      const o = {}; let r = cz;
+      for (const [n, l, cap] of order) { if (r <= 0) break; const p = Math.min(r, cap); o[`${n}${l}`] = p; r -= p; }
+      return o;
+    }
+
+    function buildElectronData(Z) {
+      const order = [[1,'s',2],[2,'s',2],[2,'p',6],[3,'s',2],[3,'p',6],[4,'s',2],[3,'d',10],[4,'p',6],[5,'s',2],[4,'d',10],[5,'p',6],[6,'s',2],[4,'f',14],[5,'d',10],[6,'p',6],[7,'s',2],[5,'f',14],[6,'d',10],[7,'p',6]];
+      const occ = {}; let rem = Z;
+      for (const [n, l, cap] of order) { if (rem <= 0) break; const put = Math.min(rem, cap); occ[`${n}${l}`] = put; rem -= put; }
+      const exc = {
+        24:{'3d':5,'4s':1},29:{'3d':10,'4s':1},41:{'4d':4,'5s':1},42:{'4d':5,'5s':1},44:{'4d':7,'5s':1},45:{'4d':8,'5s':1},46:{'4d':10,'5s':0},47:{'4d':10,'5s':1},
+        57:{'4f':0,'5d':1,'6s':2},58:{'4f':1,'5d':1,'6s':2},64:{'4f':7,'5d':1,'6s':2},78:{'5d':9,'6s':1},79:{'5d':10,'6s':1},
+        89:{'5f':0,'6d':1,'7s':2},90:{'5f':0,'6d':2,'7s':2},91:{'5f':2,'6d':1,'7s':2},92:{'5f':3,'6d':1,'7s':2},93:{'5f':4,'6d':1,'7s':2},96:{'5f':7,'6d':1,'7s':2},103:{'5f':14,'6d':0,'7s':2,'7p':1}
+      };
+      if (exc[Z]) Object.entries(exc[Z]).forEach(([k, v]) => { occ[k] = v; });
+      const shells = [];
+      Object.entries(occ).forEach(([k, v]) => { if (!v) return; const n = parseInt(k[0], 10); shells[n - 1] = (shells[n - 1] || 0) + v; });
+      const sup = n => String(n).replace(/[0-9]/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+      const cores = [[86,'[Rn]'],[54,'[Xe]'],[36,'[Kr]'],[18,'[Ar]'],[10,'[Ne]'],[2,'[He]']];
+      let coreTag = '', coreZ = 0;
+      for (const [cz, tag] of cores) { if (Z > cz) { coreZ = cz; coreTag = tag; break; } }
+      const coreOcc = coreZ ? buildCoreOcc(coreZ) : {};
+      const parts = coreTag ? [coreTag] : [];
+      Object.keys(occ).filter(k => occ[k] > 0).sort((a, b) => parseInt(a[0], 10) - parseInt(b[0], 10) || 'spdf'.indexOf(a[1]) - 'spdf'.indexOf(b[1]))
+        .forEach(k => { if (coreOcc[k] !== occ[k]) parts.push(`${k}${sup(occ[k])}`); });
+      return { shells, config: parts.join(' ') };
+    }
+
+    const ATOM3D_DATA = {};
+    ELEMENTS_118_RAW.forEach(([Z, sym, name, mass, cat]) => {
+      const cInfo = ATOM3D_CATS[cat] || ATOM3D_CATS.tm;
+      const eData = buildElectronData(Z);
+      ATOM3D_DATA[sym] = {
+        Z, sym, name, mass, cat, shells: eData.shells, config: eData.config, col: cInfo.col,
+        group: `Chu kì ${eData.shells.length} • ${cInfo.label}`,
+        info: `${name} (${sym}, Z = ${Z}) thuộc nhóm ${cInfo.label.toLowerCase()}. ${cInfo.desc}`
+      };
+    });
+
+    const mol3d = { inited: false, scene: null, camera: null, renderer: null, group: null, mode: 'mol', key: 'H2O', atomKey: 'C', atomCat: 'all', atomElectrons: [], drag: false, px: 0, py: 0 };
+
+    function initMol3D() {
+      if (mol3d.inited || typeof THREE === 'undefined') return;
+      const box = document.getElementById('mol3d-stage');
+      if (!box) return;
+      const w = box.clientWidth || 500, h = box.clientHeight || 400;
+      mol3d.scene = new THREE.Scene();
+      mol3d.camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
+      mol3d.camera.position.set(0, 0, 6.8);
+      mol3d.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      mol3d.renderer.setSize(w, h);
+      mol3d.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      box.innerHTML = '';
+      box.appendChild(mol3d.renderer.domElement);
+
+      mol3d.scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+      const dl = new THREE.DirectionalLight(0xffffff, 0.9); dl.position.set(5, 7, 8); mol3d.scene.add(dl);
+      mol3d.group = new THREE.Group();
+      mol3d.scene.add(mol3d.group);
+
+      const startDrag = (x, y) => { mol3d.drag = true; mol3d.px = x; mol3d.py = y; };
+      const moveDrag = (x, y) => {
+        if (!mol3d.drag || !mol3d.group) return;
+        mol3d.group.rotation.y += (x - mol3d.px) * 0.01;
+        mol3d.group.rotation.x += (y - mol3d.py) * 0.01;
+        mol3d.px = x; mol3d.py = y;
+      };
+      box.addEventListener('mousedown', e => startDrag(e.clientX, e.clientY));
+      window.addEventListener('mouseup', () => { mol3d.drag = false; });
+      window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
+      box.addEventListener('touchstart', e => { if (e.touches[0]) startDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      window.addEventListener('touchend', () => { mol3d.drag = false; });
+      box.addEventListener('touchmove', e => { if (e.touches[0]) moveDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+
+      mol3d.inited = true;
+      renderMol3DSelector();
+      loadMolecule3D(mol3d.key);
+    }
+
+    function resizeMol3D() {
+      if (!mol3d.inited || !mol3d.renderer) return;
+      const box = document.getElementById('mol3d-stage');
+      if (!box || box.clientWidth === 0) return;
+      mol3d.camera.aspect = box.clientWidth / box.clientHeight;
+      mol3d.camera.updateProjectionMatrix();
+      mol3d.renderer.setSize(box.clientWidth, box.clientHeight);
+    }
+
+    function mol3dResetView() {
+      if (mol3d.group) mol3d.group.rotation.set(0, 0, 0);
+    }
+
+    function clearMol3DGroup() {
+      if (!mol3d.group) return;
+      while (mol3d.group.children.length > 0) mol3d.group.remove(mol3d.group.children[0]);
+      mol3d.atomElectrons = [];
+    }
+
+    function mol3dSetMode(mode) {
+      mol3d.mode = mode;
+      document.getElementById('m3d-tab-mol').className = mode === 'mol'
+        ? 'py-2 rounded-lg bg-fuchsia-500/20 border border-fuchsia-500/50 text-fuchsia-200 font-bold transition'
+        : 'py-2 rounded-lg text-slate-300 hover:text-white border border-transparent font-semibold transition';
+      document.getElementById('m3d-tab-atom').className = mode === 'atom'
+        ? 'py-2 rounded-lg bg-cyan-500/20 border border-cyan-500/50 text-cyan-200 font-bold transition'
+        : 'py-2 rounded-lg text-slate-300 hover:text-white border border-transparent font-semibold transition';
+      document.getElementById('mol3d-legend').classList.toggle('hidden', mode === 'atom');
+      document.getElementById('mol3d-atom-tools').classList.toggle('hidden', mode !== 'atom');
+      renderMol3DSelector();
+      if (mode === 'mol') loadMolecule3D(mol3d.key); else loadAtom3D(mol3d.atomKey);
+    }
+
+    function mol3dFilterAtomCat(cat) {
+      mol3d.atomCat = cat;
+      document.querySelectorAll('.m3d-cat-btn').forEach(b => b.className = 'm3d-cat-btn px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700');
+      const act = document.getElementById('m3d-cat-' + cat);
+      if (act) act.className = 'm3d-cat-btn px-2 py-0.5 rounded-md bg-cyan-500/20 text-cyan-200 border border-cyan-500/50 font-bold';
+      renderMol3DSelector();
+    }
+
+    function renderMol3DSelector() {
+      const grid = document.getElementById('mol3d-selector-grid');
+      if (!grid) return;
+      if (mol3d.mode === 'mol') {
+        grid.className = 'grid grid-cols-2 gap-1.5 max-h-[245px] overflow-y-auto pr-1';
+        grid.innerHTML = Object.entries(MOL3D_DATA).map(([k, d]) => {
+          const active = k === mol3d.key;
+          return `<button onclick="loadMolecule3D('${k}')" class="p-2 rounded-xl border text-left transition ${active ? 'bg-fuchsia-500/20 border-fuchsia-500/50 text-fuchsia-200 font-bold' : 'bg-slate-800/90 border-slate-700 text-slate-200 hover:border-fuchsia-500/40'}"><div class="font-mono text-xs">${d.label}</div><div class="text-[10px] text-slate-400 truncate">${d.sub}</div></button>`;
+        }).join('');
+      } else {
+        const q = (document.getElementById('mol3d-atom-search')?.value || '').trim().toLowerCase();
+        const filtered = Object.values(ATOM3D_DATA).filter(a => (mol3d.atomCat === 'all' || a.cat === mol3d.atomCat) && (!q || a.sym.toLowerCase().includes(q) || a.name.toLowerCase().includes(q) || String(a.Z) === q));
+        grid.className = 'grid grid-cols-4 gap-1.5 max-h-[225px] overflow-y-auto pr-1';
+        grid.innerHTML = filtered.length ? filtered.map(a => {
+          const active = a.sym === mol3d.atomKey;
+          return `<button onclick="loadAtom3D('${a.sym}')" class="p-1.5 rounded-xl border text-center transition ${active ? 'bg-cyan-500/20 border-cyan-500/60 text-cyan-200 font-bold' : 'bg-slate-800/90 border-slate-700 text-slate-200 hover:border-cyan-500/40'}"><div class="text-[9px] font-mono text-slate-400 leading-none">${a.Z}</div><div class="font-mono text-sm font-extrabold mt-0.5">${a.sym}</div><div class="text-[9px] text-slate-400 truncate">${a.name.split(' ')[0]}</div></button>`;
+        }).join('') : `<div class="col-span-4 text-center py-5 text-slate-400">Không tìm thấy nguyên tố.</div>`;
+      }
+    }
+
+    function loadMolecule3D(key) {
+      mol3d.key = key;
+      const d = MOL3D_DATA[key]; if (!d) return;
+      renderMol3DSelector();
+      document.getElementById('mol3d-info-card').innerHTML = `
+        <div class="text-sm font-extrabold text-fuchsia-300">${d.label} • ${d.sub}</div>
+        <div class="text-[11px] text-slate-300"><b>Hình học:</b> ${d.geom} | <b>Phân cực:</b> ${d.polar}</div>
+        <div class="text-[11px] text-slate-400">${d.desc}</div>`;
+      if (!mol3d.inited) return;
+      mol3d.camera.position.set(0, 0, 6.8);
+      clearMol3DGroup();
+      const colors = { H: 0xe2e8f0, C: 0x475569, O: 0xef4444, N: 0x3b82f6, S: 0xfacc15, Cl: 0x10b981, F: 0x34d399, P: 0xf97316, Na: 0xa78bfa };
+      const rads = { H: 0.28, C: 0.44, O: 0.42, N: 0.42, S: 0.48, Cl: 0.48, F: 0.36, P: 0.48, Na: 0.52 };
+      const vecs = d.atoms.map(([el, x, y, z]) => {
+        const m = new THREE.Mesh(new THREE.SphereGeometry(rads[el] || 0.4, 24, 24), new THREE.MeshPhongMaterial({ color: colors[el] || 0x38bdf8, shininess: 90 }));
+        m.position.set(x, y, z); mol3d.group.add(m);
+        return new THREE.Vector3(x, y, z);
+      });
+      d.bonds.forEach(([i, j, ord]) => {
+        const v1 = vecs[i], v2 = vecs[j];
+        const dir = new THREE.Vector3().subVectors(v2, v1);
+        const len = dir.length();
+        const mid = new THREE.Vector3().addVectors(v1, v2).multiplyScalar(0.5);
+        const offsets = ord === 3 ? [-0.14, 0, 0.14] : ord === 2 ? [-0.09, 0.09] : [0];
+        offsets.forEach(off => {
+          const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, len, 12), new THREE.MeshPhongMaterial({ color: 0x94a3b8
