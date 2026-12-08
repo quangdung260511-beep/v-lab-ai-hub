@@ -1,0 +1,34 @@
+import { useMemo, useState } from "react";
+import { Activity, Beaker, Download, RotateCcw, Atom, FlaskConical } from "lucide-react";
+import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+
+export function PhysicsLab() {
+ const [height,setHeight]=useState(20); const [gravity,setGravity]=useState(9.81);
+ const time=Math.sqrt(2*height/gravity); const velocity=gravity*time;
+ const data=useMemo(()=>Array.from({length:11},(_,i)=>{const t=time*i/10;return {t:Number(t.toFixed(2)),s:Number((.5*gravity*t*t).toFixed(3))}}),[height,gravity,time]);
+ return <div className="page-content"><div className="page-title-row"><div><div className="eyebrow muted">VIRTUAL LABORATORY / PHYSICS</div><h1>Rơi tự do <span className="tag-live">SIMULATION</span></h1><p>Khảo sát chuyển động rơi tự do trong trường hấp dẫn đều, bỏ qua lực cản không khí.</p></div><button className="outline-btn"><Download size={15}/> Xuất dữ liệu</button></div>
+ <div className="lab-layout"><section className="panel lab-controls"><div className="panel-head"><div><div className="eyebrow muted">EXPERIMENT SETUP</div><h3>Thông số thí nghiệm</h3></div><Atom size={19} className="dim-icon"/></div>
+ <div className="control-block"><div className="control-label"><span>Độ cao ban đầu (h)</span><b>{height.toFixed(1)} m</b></div><input type="range" min="1" max="100" step="1" value={height} onChange={e=>setHeight(+e.target.value)}/><div className="range-hints"><span>1 m</span><span>100 m</span></div></div>
+ <div className="control-block"><div className="control-label"><span>Gia tốc trọng trường (g)</span><b>{gravity.toFixed(2)} m/s²</b></div><input type="range" min="1" max="25" step=".01" value={gravity} onChange={e=>setGravity(+e.target.value)}/><div className="range-hints"><span>1 m/s²</span><span>25 m/s²</span></div></div>
+ <div className="control-note"><b>Mô hình lý tưởng</b><p>Vật bắt đầu từ trạng thái nghỉ. Lực cản không khí chưa được xét trong mô hình này.</p></div>
+ <div className="control-actions"><button className="primary-btn" onClick={()=>{setHeight(h=>h);setGravity(g=>g)}}>Cập nhật mô hình</button><button className="icon-btn" onClick={()=>{setHeight(20);setGravity(9.81)}} title="Đặt lại"><RotateCcw size={16}/></button></div>
+ </section>
+ <div className="lab-results"><div className="metric-grid"><div className="metric-card"><span>Thời gian rơi</span><b>{time.toFixed(3)} <small>s</small></b></div><div className="metric-card"><span>Vận tốc chạm đất</span><b>{velocity.toFixed(3)} <small>m/s</small></b></div><div className="metric-card"><span>Quãng đường</span><b>{height.toFixed(1)} <small>m</small></b></div></div>
+ <section className="panel chart-panel"><div className="panel-head"><div><div className="eyebrow muted">REAL-TIME MODEL</div><h3>Đồ thị quãng đường – thời gian</h3></div><span className="chart-legend"><i/> s(t)</span></div><div className="chart-wrap"><ResponsiveContainer width="100%" height="100%"><LineChart data={data} margin={{top:10,right:18,left:0,bottom:0}}><CartesianGrid stroke="#243246" strokeDasharray="3 4"/><XAxis dataKey="t" stroke="#74849a" tick={{fontSize:11}}/><YAxis stroke="#74849a" tick={{fontSize:11}}/><Tooltip contentStyle={{background:"#101d2d",border:"1px solid #2b4057",borderRadius:12,color:"#e5eef8"}}/><Line type="monotone" dataKey="s" stroke="#46d6c3" strokeWidth={2.5} dot={false} activeDot={{r:5}}/></LineChart></ResponsiveContainer></div><p className="formula">s = ½gt² <span>·</span> v = gt <span>·</span> t = √(2h/g)</p></section>
+ <section className="panel result-note"><Activity size={17}/><div><b>Kết quả tính toán từ mô hình</b><p>Thời gian và vận tốc được tính trực tiếp từ công thức động học. Đây là dữ liệu mô phỏng, không phải kết quả đo thực nghiệm.</p></div></section>
+ </div></div></div>
+}
+
+export function ChemistryLab() {
+ const [ca,setCa]=useState(.1); const [volume,setVolume]=useState(0);
+ const va=25, cb=.1, na=ca*va, nb=cb*volume;
+ const ph=Math.abs(na-nb)<.0001?7:na>nb?-Math.log10((na-nb)/(va+volume)):14+Math.log10((nb-na)/(va+volume));
+ const data=Array.from({length:51},(_,i)=>{const v=i;const a=ca*va,b=cb*v;const p=Math.abs(a-b)<.0001?7:a>b?-Math.log10((a-b)/(va+v)):14+Math.log10((b-a)/(va+v));return {v,p:Number(p.toFixed(2))}});
+ return <div className="page-content"><div className="page-title-row"><div><div className="eyebrow muted">VIRTUAL LABORATORY / CHEMISTRY</div><h1>Chuẩn độ acid – base <span className="tag-live">SIMULATION</span></h1><p>Mô hình chuẩn độ acid mạnh đơn chức bằng base mạnh đơn chức.</p></div><Beaker size={25} className="dim-icon"/></div>
+ <div className="lab-layout"><section className="panel lab-controls"><div className="panel-head"><div><div className="eyebrow muted">TITRATION SETUP</div><h3>Thông số dung dịch</h3></div><FlaskConical size={19} className="dim-icon"/></div>
+ <div className="control-block"><div className="control-label"><span>Nồng độ acid Cₐ</span><b>{ca.toFixed(2)} M</b></div><input type="range" min=".02" max=".2" step=".01" value={ca} onChange={e=>{setCa(+e.target.value);setVolume(0)}}/></div>
+ <div className="control-block"><div className="control-label"><span>Thể tích NaOH thêm vào</span><b>{volume} mL</b></div><input type="range" min="0" max="50" step="1" value={volume} onChange={e=>setVolume(+e.target.value)}/></div>
+ <div className="control-note"><b>Giả thiết mô hình</b><p>25 mL acid, NaOH 0,10 M, nhiệt độ 25°C; bỏ qua hoạt độ ion và hiệu ứng pha trộn phức tạp.</p></div><button className="outline-btn full" onClick={()=>setVolume(0)}><RotateCcw size={15}/> Đặt lại thể tích</button>
+ </section><div className="lab-results"><div className="metric-grid"><div className="metric-card"><span>pH hiện tại</span><b>{ph.toFixed(2)}</b></div><div className="metric-card"><span>Thể tích tương đương</span><b>{(na/cb).toFixed(2)} <small>mL</small></b></div><div className="metric-card"><span>Trạng thái</span><b className="state-text">{Math.abs(na-nb)<.0001?"Tương đương":na>nb?"Acid dư":"Base dư"}</b></div></div>
+ <section className="panel chart-panel"><div className="panel-head"><div><div className="eyebrow muted">PH TITRATION CURVE</div><h3>Đường cong chuẩn độ</h3></div><span className="chart-legend green"><i/> pH</span></div><div className="chart-wrap"><ResponsiveContainer width="100%" height="100%"><LineChart data={data} margin={{top:10,right:18,left:0,bottom:0}}><CartesianGrid stroke="#243246" strokeDasharray="3 4"/><XAxis dataKey="v" stroke="#74849a" tick={{fontSize:11}}/><YAxis domain={[0,14]} stroke="#74849a" tick={{fontSize:11}}/><Tooltip contentStyle={{background:"#101d2d",border:"1px solid #2b4057",borderRadius:12,color:"#e5eef8"}}/><Line type="monotone" dataKey="p" stroke="#75d9a7" strokeWidth={2.5} dot={false}/></LineChart></ResponsiveContainer></div><div className="control-label"><span>Thể tích NaOH đang thêm</span><b>{volume} mL</b></div></section></div></div></div>
+}
