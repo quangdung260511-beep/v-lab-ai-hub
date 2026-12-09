@@ -14,12 +14,12 @@ export default function App() {
    case "overview": return <Overview onNavigate={setPage}/>;
    case "physics": return <PhysicsLab/>;
    case "chemistry": return <ChemistryLab/>;
-   case "curriculum": return <CurriculumPage/>;
+   case "curriculum": return <CurriculumPage onNavigate={setPage}/>;
    case "research": return <ResearchPage/>;
    case "vision": return <VisionPage/>;
    case "assistant": return <AssistantPage/>;
    case "academy": return <AcademyPage/>;
   }
  };
- return <div className="app-shell"><Sidebar active={page} onNavigate={setPage} collapsed={collapsed} onToggle={()=>setCollapsed(!collapsed)}/><main className="main-area"><Topbar page={page}/>{renderPage()}<footer className="app-footer"><span>V-LAB AI HUB 2.0</span><span>EXPLORE · EXPERIMENT · ANALYZE · DISCOVER</span><span>FOUNDATION BUILD</span></footer></main></div>;
+ return <div className="app-shell"><Sidebar active={page} onNavigate={setPage} collapsed={collapsed} onToggle={()=>setCollapsed(!collapsed)}/><main className="main-area"><Topbar page={page} onNavigate={setPage}/>{renderPage()}<footer className="app-footer"><span>V-LAB AI HUB 2.0</span><span>EXPLORE · EXPERIMENT · ANALYZE · DISCOVER</span><span>LOCAL WORKSPACE</span></footer></main></div>;
 }

@@ -8,14 +8,16 @@ Nền tảng được tái cấu trúc theo lựa chọn đã chốt:
 - Chỉ chọn lọc và chuyển các module cũ có giá trị; không nhúng nguyên file HTML cũ vào app mới
 
 ## Đã có trong bản nền tảng
-- Dashboard mới, điều hướng module
-- Trang mô phỏng rơi tự do hoạt động với thông số độ cao và g
-- Trang mô phỏng chuẩn độ acid–base với đường cong pH
-- Các khung module cho Curriculum, Research Studio, AI Vision, AI Assistant và Science Academy
+- Dashboard thống kê các phiên mô phỏng đã lưu trên thiết bị, không dùng số liệu hoạt động giả
+- Mô phỏng rơi tự do có thể chạy/tạm dừng, điều chỉnh độ cao và g, lưu phiên và xuất CSV
+- Mô phỏng chuẩn độ acid mạnh–base mạnh, biểu thị điểm tương đương, lưu phiên và xuất đường cong pH
+- Research Studio nhận CSV, nhập số liệu thủ công, hiển thị scatter plot, tính hồi quy tuyến tính/R² và lưu bảng trong trình duyệt
+- Thư viện bài học Vật lí/Hóa học có lọc lớp, môn, tìm kiếm công thức và liên kết tới lab
+- Tìm nhanh module bằng ô tìm kiếm hoặc Ctrl/Cmd+K
 - Backend FastAPI với health check và danh sách module
 - Tổ chức source theo module, component, page và API
 
-**Lưu ý:** Số liệu dashboard là dữ liệu minh họa; không được xem là tiến độ thật. Các module AI Vision, AI Assistant, tài khoản, đồng bộ dữ liệu và xuất báo cáo thật chưa được triển khai trong giai đoạn này.
+**Lưu ý:** Phiên mô phỏng và bảng Research được lưu cục bộ trong trình duyệt hiện tại; chưa có tài khoản hoặc đồng bộ giữa các thiết bị. AI Vision, AI Assistant và Science Academy chưa được triển khai. Không đưa dữ liệu nhạy cảm vào website công khai.
 
 ## Yêu cầu
 - Node.js 20+
