@@ -146,3 +146,56 @@ body{background:var(--ref-bg);color:#f1f5f9;font-family:Inter,"Segoe UI",system-
 @media(max-width:760px){.sidebar.reference-sidebar.collapsed{width:70px}}
 
 input,select,textarea{font:inherit}
+
+/* Interactive experiment stages: visual model + live numeric readouts. */
+.experiment-simulation{padding:16px;margin-bottom:12px;min-width:0;border-color:#285064;background:linear-gradient(145deg,#101d30ee,#0a1725f5)}
+.simulation-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:12px}
+.simulation-heading h3{margin:5px 0 4px;font-size:15px;color:#eef7fb}
+.simulation-heading p{margin:0;color:#8ea4b5;font-size:10px;line-height:1.55}
+.simulation-buttons{display:flex;gap:7px;flex:none}
+.simulation-buttons .outline-btn{height:33px;padding:0 10px;font-size:9px}
+.simulation-buttons .icon-btn{height:33px;width:33px}
+.simulation-stage{height:clamp(200px,27vw,300px);min-height:200px;overflow:hidden;border:1px solid #233b50;border-radius:10px;background:radial-gradient(ellipse at 50% 45%,#102638,#081522 75%)}
+.simulation-stage svg{display:block;width:100%;height:100%;font:12px "Segoe UI",sans-serif;fill:#a9bdca}
+.simulation-data{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.simulation-data>div{min-width:0;padding:10px 12px;border:1px solid #253a4e;border-radius:9px;background:#0a1724}
+.simulation-data>div>span{display:block;margin-bottom:7px;color:#71889b;font-size:8px;font-weight:800;letter-spacing:.12em}
+.simulation-data>div>div{display:flex;flex-wrap:wrap;gap:6px}
+.simulation-data b{padding:5px 7px;border:1px solid #1d4050;border-radius:6px;background:#0d2532;color:#aeeef0;font:600 9px "Consolas","Cascadia Mono",monospace}
+.simulation-data>div:last-child b{border-color:#24513f;background:#10281f;color:#9de7c5}
+.simulation-caption{margin:9px 1px 0;color:#71879a;font-size:9px;line-height:1.5}
+.sim-projectile{transform-box:fill-box;transform-origin:center}
+.is-running .sim-projectile{animation:simProjectile 2.4s ease-in-out infinite}
+.sim-cart{transform-box:fill-box;transform-origin:center}
+.is-running .sim-cart-a{animation:simCartA 2s ease-in-out infinite}
+.is-running .sim-cart-b{animation:simCartB 2s ease-in-out infinite}
+.sim-pendulum{transform-box:view-box;transform-origin:360px 75px}
+.is-running .sim-pendulum{animation:simPendulum 1.4s ease-in-out infinite alternate}
+.is-running .sim-current,.is-running .sim-electron{animation:simCurrent 1.3s linear infinite}
+.is-running .sim-gas{animation:simGas 1.1s ease-in-out infinite alternate}
+.is-running .sim-flux{animation:simFlux 2s linear infinite}
+.is-running .sim-photon{animation:simPhoton .8s linear infinite}
+.is-running .sim-bubbles{animation:simBubbles 1.7s ease-in-out infinite alternate}
+@keyframes simProjectile{0%{transform:translate(0,0)}50%{transform:translate(285px,-120px)}100%{transform:translate(570px,0)}}
+@keyframes simCartA{0%,100%{transform:translateX(-38px)}50%{transform:translateX(92px)}}
+@keyframes simCartB{0%,100%{transform:translateX(38px)}50%{transform:translateX(-92px)}}
+@keyframes simPendulum{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
+@keyframes simCurrent{to{transform:translateX(260px)}}
+@keyframes simGas{to{transform:translate(9px,-7px)}}
+@keyframes simFlux{to{transform:rotate(360deg)}}
+@keyframes simPhoton{to{opacity:.25;transform:translateX(30px)}}
+@keyframes simBubbles{to{transform:translateY(-13px)}}
+.molecule-live-readout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:3px 0 8px}
+.molecule-live-readout>div{padding:8px 10px;border:1px solid #253a4e;border-radius:8px;background:#0a1724}
+.molecule-live-readout span{display:block;margin-bottom:4px;font-size:8px;color:#71889b;letter-spacing:.08em}
+.molecule-live-readout b{font-size:10px;color:#aeeef0}
+@media(max-width:760px){.experiment-simulation{padding:12px}.simulation-stage{height:220px;min-height:190px}.simulation-heading{flex-direction:column}.simulation-buttons{align-self:flex-end}.simulation-data{grid-template-columns:1fr}.simulation-data b{font-size:8px}}
+
+/* Clear, measurable vertical track for the free-fall model. */
+.fall-track{position:relative;height:290px;margin-top:10px;overflow:hidden;border:1px solid #20394d;border-radius:10px;background:radial-gradient(ellipse at 50% 30%,#112b40,#091725 70%)}
+.fall-track:before{content:"";position:absolute;left:50%;top:16px;bottom:34px;border-left:1px dashed #39566b}
+.fall-ground{position:absolute;left:9%;right:9%;bottom:31px;height:2px;background:linear-gradient(90deg,transparent,#587386 12%,#587386 88%,transparent)}
+.fall-object{position:absolute;left:50%;z-index:2;width:36px;height:36px;transform:translate(-50%,-50%);display:grid;place-items:center;border:1px solid #22d3ee80;border-radius:50%;background:linear-gradient(145deg,#22d3ee,#34d399);color:#07111d;box-shadow:0 0 22px #22d3ee55;transition:top .08s linear}
+.fall-track>span:first-of-type{position:absolute;top:12px;left:13px;color:#9bb3c3;font:600 10px "Consolas",monospace}
+.fall-track>span:last-of-type{position:absolute;right:9%;bottom:9px;color:#9bb3c3;font-size:9px}
+.simulation-readout{padding:6px 9px;border:1px solid #23534d;border-radius:7px;background:#0d2825;color:#9de7c5;font:600 10px "Consolas",monospace;white-space:nowrap}
