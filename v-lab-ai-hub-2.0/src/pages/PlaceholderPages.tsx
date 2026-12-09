@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { BookOpen, FileSpreadsheet, GraduationCap, Info, Plus, ScanEye, Sparkles, Trash2, Upload, Download, type LucideIcon } from "lucide-react";
+import { BookOpen, FileSpreadsheet, Info, Plus, ScanEye, Sparkles, Trash2, Upload, Download, type LucideIcon } from "lucide-react";
 import { CartesianGrid, ComposedChart, Line, ResponsiveContainer, Scatter, Tooltip, XAxis, YAxis } from "recharts";
 import { downloadCsv } from "../lib/activity";
 import type { PageId } from "../types";
@@ -158,4 +158,3 @@ function Coming({ eyebrow, title, desc, icon: Icon, features, status }: { eyebro
 }
 export function VisionPage() { return <Coming eyebrow="COMPUTER VISION / EXPERIMENT" title="AI Vision Lab" desc="Định hướng phân tích video thí nghiệm và trích xuất dữ liệu chuyển động." icon={ScanEye} status="ĐANG PHÁT TRIỂN" features={["Tải video và chọn vùng đo", "Hiệu chuẩn pixel sang mét", "Theo dõi vật thể theo khung hình", "Đồ thị vị trí, vận tốc, gia tốc"]}/>; }
 export function AssistantPage() { return <Coming eyebrow="INTELLIGENCE / AI" title="AI Science Assistant" desc="Trợ lý khoa học định hướng kết nối nội dung học và phiên thí nghiệm." icon={Sparkles} status="SẴN SÀNG KẾT NỐI" features={["Gia sư Vật lí – Hóa học", "Giải thích từng bước", "Phân tích dữ liệu người học chọn", "Tạo câu hỏi ôn tập"]}/>; }
-export function AcademyPage() { return <Coming eyebrow="LEARNING / COMMUNITY" title="Science Academy" desc="Không gian dự kiến cho lớp học và hành trình khám phá khoa học." icon={GraduationCap} status="ĐANG PHÁT TRIỂN" features={["Hồ sơ học sinh và lớp học", "Bài tập và nhiệm vụ thực hành", "Tiến độ học tập", "Huy hiệu và bảng thành tích"]}/>; }
