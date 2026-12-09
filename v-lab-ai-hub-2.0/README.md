@@ -67,13 +67,13 @@ File HTML cũ là nguồn tham chiếu và cần được giữ nguyên ở ngo�
 
 Không sao chép nguyên khối JavaScript cũ vào một component lớn. Mỗi module phải có mô hình dữ liệu, giao diện và kiểm thử riêng.
 
-## Triển khai online — mục tiêu
-- Frontend: Vercel hoặc static hosting tương đương
-- Backend: dịch vụ Python hosting hỗ trợ FastAPI
-- Database/Auth: PostgreSQL + Supabase Auth hoặc giải pháp tương đương
-- Cấu hình CORS theo domain production
-- Secrets chỉ lưu trong backend environment variables
-- Chưa bật public deployment cho đến khi auth, database, backup, rate limit và privacy policy được hoàn thiện
+## Triển khai frontend lên GitHub Pages
+- Workflow `.github/workflows/deploy-pages.yml` ở thư mục gốc repository sẽ tự build và publish frontend khi có thay đổi trong thư mục này trên nhánh `main`.
+- Vite dùng base path `/v-lab-ai-hub/`, đúng với URL project site của GitHub Pages.
+- Bật **Settings → Pages → Build and deployment → Source: GitHub Actions** trong repository.
+- Backend FastAPI trong thư mục `backend/` không chạy trên GitHub Pages và cần được host riêng.
+- Các tính năng cần API/backend, tài khoản, đồng bộ dữ liệu hoặc AI sẽ chưa hoạt động trên website tĩnh cho đến khi backend được host và cấu hình URL API/CORS.
+- Không lưu secret ở frontend; chỉ lưu secret trong environment variables của dịch vụ backend.
 
 ## Giai đoạn tiếp theo
 1. Chốt danh sách thí nghiệm cũ cần giữ.
