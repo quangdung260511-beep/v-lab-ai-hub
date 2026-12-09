@@ -9,6 +9,7 @@ Nền tảng được tái cấu trúc theo lựa chọn đã chốt:
 
 ## Đã có trong bản nền tảng
 - Dashboard thống kê các phiên mô phỏng đã lưu trên thiết bị, không dùng số liệu hoạt động giả
+- Nhật ký phiên mô phỏng có thể xóa từng mục và in/lưu thành báo cáo PDF từ trình duyệt
 - Mô phỏng rơi tự do có thể chạy/tạm dừng, điều chỉnh độ cao và g, lưu phiên và xuất CSV
 - Mô phỏng chuẩn độ acid mạnh–base mạnh, biểu thị điểm tương đương, lưu phiên và xuất đường cong pH
 - Research Studio nhận CSV, nhập số liệu thủ công, hiển thị scatter plot, tính hồi quy tuyến tính/R² và lưu bảng trong trình duyệt

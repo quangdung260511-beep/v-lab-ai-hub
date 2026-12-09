@@ -28,6 +28,11 @@ export function saveActivity(record: Omit<ActivityRecord, "id" | "createdAt">) {
   return next;
 }
 
+export function deleteActivity(id: string) {
+  localStorage.setItem(key, JSON.stringify(readActivity().filter((record) => record.id !== id)));
+  window.dispatchEvent(new Event("v-lab-activity-change"));
+}
+
 export function downloadCsv(filename: string, rows: (string | number)[][]) {
   const csv = rows.map((row) => row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(",")).join("\r\n");
   const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
