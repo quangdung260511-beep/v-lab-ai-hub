@@ -12,6 +12,7 @@ Nền tảng được tái cấu trúc theo lựa chọn đã chốt:
 - Nhật ký phiên mô phỏng có thể xóa từng mục và in/lưu thành báo cáo PDF từ trình duyệt
 - Sáu mô phỏng Vật lí: rơi tự do, ném xiên, định luật Hooke, va chạm đàn hồi 1D, con lắc đơn và định luật Ôm; có thông số tương tác, đồ thị, lưu phiên và xuất CSV
 - Năm mô phỏng Hóa học: chuẩn độ acid mạnh–base mạnh, pha loãng dung dịch, khí lý tưởng, động học phản ứng bậc nhất và pin điện hóa Zn–Cu; có thông số tương tác, đồ thị, lưu phiên và xuất CSV
+- Thư viện 46 hoạt động thực hành/điều tra theo ba môn Vật lí, Hóa học, Sinh học lớp 10–12; có mục tiêu, quy trình, dữ liệu cần ghi, bộ lọc và liên kết tới mô phỏng hoặc Research Studio
 - Research Studio nhận CSV, nhập số liệu thủ công, hiển thị scatter plot, tính hồi quy tuyến tính/R² và lưu bảng trong trình duyệt
 - Thư viện bài học Vật lí/Hóa học có lọc lớp, môn, tìm kiếm công thức và liên kết tới lab
 - Tìm nhanh module bằng ô tìm kiếm hoặc Ctrl/Cmd+K
@@ -19,6 +20,8 @@ Nền tảng được tái cấu trúc theo lựa chọn đã chốt:
 - Tổ chức source theo module, component, page và API
 
 **Lưu ý:** Phiên mô phỏng và bảng Research được lưu cục bộ trong trình duyệt hiện tại; chưa có tài khoản hoặc đồng bộ giữa các thiết bị. AI Vision, AI Assistant và Science Academy chưa được triển khai. Không đưa dữ liệu nhạy cảm vào website công khai.
+
+Danh mục thực hành được tuyển chọn theo các mạch nội dung cốt lõi của Chương trình GDPT 2018 áp dụng đến năm 2026. Bộ sách giáo khoa và kế hoạch giáo dục từng trường có thể sắp xếp hoạt động/thí nghiệm khác nhau; thẻ quy trình không thay thế hướng dẫn an toàn và giám sát của giáo viên.
 
 ## Yêu cầu
 - Node.js 20+
