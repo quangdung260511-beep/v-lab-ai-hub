@@ -10,8 +10,8 @@ Nền tảng được tái cấu trúc theo lựa chọn đã chốt:
 ## Đã có trong bản nền tảng
 - Dashboard thống kê các phiên mô phỏng đã lưu trên thiết bị, không dùng số liệu hoạt động giả
 - Nhật ký phiên mô phỏng có thể xóa từng mục và in/lưu thành báo cáo PDF từ trình duyệt
-- Ba mô phỏng Vật lí: rơi tự do, ném xiên và định luật Hooke; có thông số tương tác, đồ thị, lưu phiên và xuất CSV
-- Ba mô phỏng Hóa học: chuẩn độ acid mạnh–base mạnh, pha loãng dung dịch và khí lý tưởng; có thông số tương tác, đồ thị, lưu phiên và xuất CSV
+- Sáu mô phỏng Vật lí: rơi tự do, ném xiên, định luật Hooke, va chạm đàn hồi 1D, con lắc đơn và định luật Ôm; có thông số tương tác, đồ thị, lưu phiên và xuất CSV
+- Năm mô phỏng Hóa học: chuẩn độ acid mạnh–base mạnh, pha loãng dung dịch, khí lý tưởng, động học phản ứng bậc nhất và pin điện hóa Zn–Cu; có thông số tương tác, đồ thị, lưu phiên và xuất CSV
 - Research Studio nhận CSV, nhập số liệu thủ công, hiển thị scatter plot, tính hồi quy tuyến tính/R² và lưu bảng trong trình duyệt
 - Thư viện bài học Vật lí/Hóa học có lọc lớp, môn, tìm kiếm công thức và liên kết tới lab
 - Tìm nhanh module bằng ô tìm kiếm hoặc Ctrl/Cmd+K
